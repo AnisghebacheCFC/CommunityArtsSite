@@ -3,6 +3,7 @@
   <head>
     <link rel="canonical" href="https://communityarts.org.uk/">
     <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="256x256" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Community Arts | Art Workshops in Elephant &amp; Castle</title>
@@ -28,11 +29,28 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <section class="tower-feature" aria-label="The Tower">
-      <h1 class="site-banner">
-        <span class="site-banner-name">Community Arts</span>
-        <span class="site-banner-line">Creative. Together.</span>
-      </h1>
+    <section class="tower-feature" id="tower" aria-label="The Tower">
+      <header class="site-banner">
+        <a class="site-brand" href="#tower">
+          <img src="images/leaf-mark.png" alt="" width="34" height="34" />
+          <h1>Community Arts</h1>
+        </a>
+        <nav class="site-banner-nav" aria-label="On this page">
+          <a href="#about">About</a>
+          <a href="#facilitators">Facilitators</a>
+          <a href="#journal">Community Journal</a>
+          <a href="#tower" aria-current="page">The Tower</a>
+        </nav>
+        <div class="site-banner-actions">
+          <button type="button" id="banner-find" aria-label="Find a brick">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.25" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <path d="M16 16.5L20 20.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button type="button" id="banner-add">Add Brick <span aria-hidden="true">+</span></button>
+        </div>
+      </header>
       <iframe src="tower/index.html" title="The Tower, featured community artwork"></iframe>
       <a class="tower-more" href="#about">
         <span>Scroll to see more</span>
@@ -390,6 +408,25 @@
         window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("resize", sync);
         sync();
+
+        const callTower = (id) => {
+          const click = () => frame.contentDocument?.getElementById(id)?.click();
+          if (running) {
+            click();
+            return;
+          }
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          frame.addEventListener("load", () => click(), { once: true });
+        };
+        document.getElementById("banner-add")?.addEventListener("click", () => callTower("toggle-add"));
+        document.getElementById("banner-find")?.addEventListener("click", () => callTower("toggle-find"));
+        const sectionLinks = document.querySelectorAll(".site-banner-nav a");
+        sectionLinks.forEach((link) => {
+          link.addEventListener("click", () => {
+            sectionLinks.forEach((item) => item.removeAttribute("aria-current"));
+            link.setAttribute("aria-current", "page");
+          });
+        });
       })();
     </script>
   </body>

@@ -48,6 +48,16 @@ create table if not exists public.featured_artwork (
 
 alter table public.featured_artwork enable row level security;
 
+alter table public.featured_artwork add column if not exists title text not null default '';
+alter table public.featured_artwork add column if not exists artist text not null default '';
+alter table public.featured_artwork add column if not exists alt text not null default '';
+alter table public.featured_artwork add column if not exists journal_entry_id uuid references public.journal_entries(id) on delete set null;
+alter table public.featured_artwork add column if not exists uploaded_at timestamptz;
+alter table public.featured_artwork add column if not exists show_title boolean not null default true;
+alter table public.featured_artwork add column if not exists show_credit boolean not null default true;
+alter table public.featured_artwork add column if not exists show_date boolean not null default true;
+alter table public.featured_artwork add column if not exists show_time boolean not null default true;
+
 create table if not exists public.journal_reactions (
   id bigint generated always as identity primary key,
   entry_id uuid not null references public.journal_entries(id) on delete cascade,

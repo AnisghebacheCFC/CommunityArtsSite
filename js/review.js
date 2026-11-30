@@ -89,8 +89,40 @@
   });
   journalChoice.sync();
 
+  let featuredHasImage = false;
+  let featuredEntryId = "";
+
+  const londonStamp = (value) => {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const day = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }).format(date);
+    const time = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(date);
+    return `${day}, ${time}`;
+  };
+
+  const fillEntryChoices = (entries) => {
+    const select = document.getElementById("featured-entry");
+    const current = select.value;
+    select.innerHTML = `<option value="">None</option>${entries
+      .map((entry) => `<option value="${escapeHtml(entry.id)}">${escapeHtml(entry.title || "Untitled")}</option>`)
+      .join("")}`;
+    if (featuredEntryId) select.value = featuredEntryId;
+  };
+
   const loadFeatured = async () => {
     const preview = document.getElementById("featured-preview");
+    const uploaded = document.getElementById("featured-uploaded");
     if (!preview || !window.CAClient?.configured()) return;
     try {
       const response = await fetch(window.CAClient.functionsUrl("featured-artwork"), {
@@ -100,10 +132,20 @@
         },
       });
       const record = await response.json();
-      const image = record.image_url
-        ? `<img src="${escapeHtml(record.image_url)}" alt="Current featured artwork" />`
+      featuredHasImage = Boolean(record.image_url);
+      featuredEntryId = record.journal_entry_id || "";
+      preview.innerHTML = record.image_url
+        ? `<img src="${escapeHtml(record.image_url)}" alt="${escapeHtml(record.alt || "Current featured artwork")}" />`
         : "<p class='status'>No featured artwork yet.</p>";
-      preview.innerHTML = image;
+      uploaded.textContent = record.uploaded_at ? `Uploaded ${londonStamp(record.uploaded_at)}` : "";
+      document.getElementById("featured-title").value = record.title || "";
+      document.getElementById("featured-artist").value = record.artist || "";
+      document.getElementById("featured-alt").value = record.alt || "";
+      document.getElementById("featured-entry").value = record.journal_entry_id || "";
+      document.getElementById("featured-show-title").checked = record.show_title !== false;
+      document.getElementById("featured-show-credit").checked = record.show_credit !== false;
+      document.getElementById("featured-show-date").checked = record.show_date !== false;
+      document.getElementById("featured-show-time").checked = record.show_time !== false;
     } catch {
       preview.innerHTML = "<p class='status'>The current artwork could not be loaded.</p>";
     }
@@ -114,6 +156,7 @@
     dashboard.hidden = false;
     await loadFeatured();
     const result = await callAdmin({ action: "list" });
+    fillEntryChoices(result.entries || []);
     listEl.innerHTML = (result.entries || [])
       .map(
         (entry) => `<article class="journal-card">
@@ -201,7 +244,7 @@
   document.getElementById("featured-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    if (!data.get("image")?.size) {
+    if (!data.get("image")?.size && !featuredHasImage) {
       statusEl.textContent = "Choose an image.";
       return;
     }
@@ -209,11 +252,19 @@
     try {
       const result = await callAdmin({ action: "featured" }, data);
       statusEl.textContent = result.message || "Featured artwork updated.";
-      event.currentTarget.reset();
+      event.currentTarget.querySelector("[name=image]").value = "";
       await loadFeatured();
     } catch (err) {
       statusEl.textContent = err.message;
     }
+  });
+
+  document.getElementById("feature-entry").addEventListener("click", () => {
+    if (!current?.id) return;
+    document.getElementById("featured-entry").value = current.id;
+    document.getElementById("featured-title").value = document.getElementById("entry-title").value;
+    document.getElementById("featured-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    statusEl.textContent = "Choose the artwork image, then set it as the featured artwork.";
   });
 
   document.getElementById("logout").addEventListener("click", async () => {

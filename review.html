@@ -35,11 +35,34 @@
         <form class="form" id="featured-form">
           <p class="eyebrow">Featured artwork</p>
           <div id="featured-preview"></div>
+          <p id="featured-uploaded" class="status"></p>
           <label>
-            Image
-            <input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required />
+            Artwork image
+            <input name="image" id="featured-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
           </label>
-          <button type="submit">Submit image</button>
+          <label>
+            Artwork title
+            <input name="title" id="featured-title" maxlength="180" />
+          </label>
+          <label>
+            Artist name or credit
+            <input name="artist" id="featured-artist" maxlength="180" />
+          </label>
+          <label>
+            Image alternative text
+            <input name="alt" id="featured-alt" maxlength="180" />
+          </label>
+          <label>
+            Associated journal entry
+            <select name="journal_entry_id" id="featured-entry">
+              <option value="">None</option>
+            </select>
+          </label>
+          <label class="choice"><input name="show_title" id="featured-show-title" type="checkbox" checked /> Show title</label>
+          <label class="choice"><input name="show_credit" id="featured-show-credit" type="checkbox" checked /> Show artist credit</label>
+          <label class="choice"><input name="show_date" id="featured-show-date" type="checkbox" checked /> Show upload date</label>
+          <label class="choice"><input name="show_time" id="featured-show-time" type="checkbox" checked /> Show upload time</label>
+          <button type="submit">Set as featured artwork</button>
         </form>
         <div class="actions">
           <button type="button" id="logout">Log out</button>
@@ -108,6 +131,7 @@
             <button type="button" id="unpublish">Unpublish</button>
             <button type="button" id="reject">Reject</button>
             <button type="button" id="delete">Delete</button>
+            <button type="button" id="feature-entry">Set as featured artwork</button>
           </div>
         </form>
       </div>

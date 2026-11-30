@@ -126,29 +126,54 @@ Deno.serve(async (req) => {
   }
 
   if (action === "featured") {
-    const file = form?.get("image");
-    if (!(file instanceof File) || !file.size) return json(400, { error: "Choose an image." });
-    if (!IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE) {
-      return json(400, { error: "Images must be JPG, PNG, WEBP or GIF under 4MB." });
+    const text = (name: string) => String(form?.get(name) || "").trim().slice(0, 180);
+    const flag = (name: string) => form?.get(name) === "on" || form?.get(name) === "true";
+    const entryId = text("journal_entry_id");
+    if (entryId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(entryId)) {
+      return json(400, { error: "Choose a journal entry." });
     }
-    const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : file.type === "image/gif" ? "gif" : "jpg";
-    const path = `public/featured/artwork-${Date.now()}.${ext}`;
-    const { data: existing } = await supabase.from("featured_artwork").select("image_path").eq("id", 1).maybeSingle();
-    const { error: uploadError } = await supabase.storage.from("journal").upload(path, file, {
-      contentType: file.type,
-      upsert: false,
-    });
-    if (uploadError) return json(500, { error: "Could not store the image." });
+    if (entryId) {
+      const { data: linked } = await supabase.from("journal_entries").select("id").eq("id", entryId).maybeSingle();
+      if (!linked) return json(400, { error: "That journal entry is not available." });
+    }
+    const { data: existing } = await supabase
+      .from("featured_artwork")
+      .select("image_path, uploaded_at")
+      .eq("id", 1)
+      .maybeSingle();
+    const file = form?.get("image");
+    let imagePath = existing?.image_path || "";
+    let uploadedAt = existing?.uploaded_at || new Date().toISOString();
+    if (file instanceof File && file.size) {
+      if (!IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE) {
+        return json(400, { error: "Images must be JPG, PNG, WEBP or GIF under 4MB." });
+      }
+      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : file.type === "image/gif" ? "gif" : "jpg";
+      imagePath = `public/featured/artwork-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from("journal").upload(imagePath, file, {
+        contentType: file.type,
+        upsert: false,
+      });
+      if (uploadError) return json(500, { error: "Could not store the image." });
+      uploadedAt = new Date().toISOString();
+    }
+    if (!imagePath) return json(400, { error: "Choose an image." });
     const { error: saveError } = await supabase.from("featured_artwork").upsert({
       id: 1,
-      image_path: path,
+      image_path: imagePath,
+      title: text("title"),
+      artist: text("artist"),
+      alt: text("alt"),
+      journal_entry_id: entryId || null,
+      uploaded_at: uploadedAt,
+      show_title: flag("show_title"),
+      show_credit: flag("show_credit"),
+      show_date: flag("show_date"),
+      show_time: flag("show_time"),
       updated_at: new Date().toISOString(),
     });
     if (saveError) return json(500, { error: "Could not save the featured artwork." });
-    if (existing?.image_path && existing.image_path !== path) {
-      await supabase.storage.from("journal").remove([existing.image_path]);
-    }
-    const [imageUrl] = await signMedia(supabase, [path]);
+    const [imageUrl] = await signMedia(supabase, [imagePath]);
     return json(200, { message: "Featured artwork updated.", image_url: imageUrl || "" });
   }
 
