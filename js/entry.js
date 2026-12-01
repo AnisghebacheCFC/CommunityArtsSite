@@ -2,8 +2,22 @@ const params = new URLSearchParams(location.search);
 const id = params.get("id");
 const root = document.getElementById("entry");
 
+const escapeHtml = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[char]);
+
 const renderMedia = (entry) => {
-  const images = (entry.image_urls || []).map((src) => `<img src="${src}" alt="" />`).join("");
+  const images = (entry.image_urls || [])
+    .map((src, index, all) => {
+      const alt = all.length > 1 ? `${entry.title} (${index + 1})` : entry.title || "Journal photograph";
+      return `<img src="${src}" alt="${escapeHtml(alt)}" />`;
+    })
+    .join("");
   const videos = (entry.video_urls || [])
     .map((src) => `<video controls src="${src}"></video>`)
     .join("");

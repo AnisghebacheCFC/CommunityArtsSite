@@ -458,6 +458,24 @@ figcaption {
 }
 
 .dj-prose b,
+.dj-prose h2.entry-subhead {
+  margin: 0;
+  color: var(--ink);
+  font-family: Outfit, system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.dj-prose h2.entry-display {
+  margin: 0.6rem 0 0.9rem;
+  color: inherit;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
+  font-weight: 400;
+  line-height: 0.98;
+}
+
 .dj-prose strong {
   color: var(--ink);
   font-weight: 600;

@@ -15,8 +15,13 @@
 
   window.CAClient.callFunction("public-journal", { action: "get", id })
     .then(({ entry }) => {
-      const images = (entry.image_urls || [])
-        .map((src) => `<img src="${escapeHtml(src)}" alt="" />`)
+      const heading = article.querySelector("h1")?.textContent?.replace(/\s+/g, " ").trim() || "Journal photograph";
+      const sources = entry.image_urls || [];
+      const images = sources
+        .map((src, index) => {
+          const alt = sources.length > 1 ? `${heading} (${index + 1})` : heading;
+          return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" />`;
+        })
         .join("");
       const videos = (entry.video_urls || [])
         .map((src) => `<video controls src="${escapeHtml(src)}"></video>`)

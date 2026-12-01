@@ -11,6 +11,8 @@ const escapeHtml = (value) =>
     "'": "&#39;",
   })[char]);
 
+const categoryLabel = (value) => (value === "Art Practise" ? "Art Practice" : value || "");
+
 const setMeta = (selector, attribute, value) => {
   const node = document.head.querySelector(selector);
   if (node) node.setAttribute(attribute, value);
@@ -19,7 +21,10 @@ const setMeta = (selector, attribute, value) => {
 const renderMedia = (entry) => {
   const images = (entry.image_urls || [])
     .map(
-      (src) => `<figure class="dj-figure"><img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async" /></figure>`,
+      (src, index, all) => {
+        const alt = all.length > 1 ? `${entry.title} (${index + 1})` : entry.title || "Journal photograph";
+        return `<figure class="dj-figure"><img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" /></figure>`;
+      },
     )
     .join("");
   const videos = (entry.video_urls || [])
@@ -69,36 +74,49 @@ const renderMedia = (entry) => {
     setMeta('meta[property="og:title"]', "content", title);
     setMeta('meta[property="og:description"]', "content", description);
     setMeta('meta[property="og:url"]', "content", canonical);
-    setMeta('meta[property="article:section"]', "content", entry.dev_category || "");
+    setMeta('meta[property="article:section"]', "content", categoryLabel(entry.dev_category));
     document.getElementById("breadcrumb-current").textContent = entry.title;
 
+    const images = (entry.image_urls || []).filter(
+      (src) => src && !String(src).includes("token=") && !String(src).includes("/object/sign/"),
+    );
     const schema = {
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "Person",
-          "@id": "https://communityarts.org.uk/miki-takekawa/journal/#miki-takekawa",
-          name: "Miki Takekawa",
-          url: "https://communityarts.org.uk/miki-takekawa/journal/",
-        },
-        {
           "@type": "BlogPosting",
           headline: entry.title,
           description,
-          datePublished: entry.entry_date,
-          articleSection: entry.dev_category || undefined,
+          datePublished: String(entry.entry_date).slice(0, 10),
+          ...(categoryLabel(entry.dev_category) ? { articleSection: categoryLabel(entry.dev_category) } : {}),
           inLanguage: "en-GB",
           url: canonical,
-          image: entry.image_urls?.length
-            ? entry.image_urls
-            : ["https://communityarts.org.uk/images/facilitators/miki-takekawa.jpg"],
-          author: { "@id": "https://communityarts.org.uk/miki-takekawa/journal/#miki-takekawa" },
+          ...(images.length ? { image: images } : {}),
+          author: {
+            "@type": "Person",
+            name: "Miki Takekawa",
+            url: "https://communityarts.org.uk/miki-takekawa/journal/",
+          },
           publisher: {
             "@type": "Organization",
             name: "Community Arts",
             url: "https://communityarts.org.uk/",
+            logo: {
+              "@type": "ImageObject",
+              url: "https://communityarts.org.uk/favicon-192.png",
+              width: 192,
+              height: 192,
+            },
           },
           mainEntityOfPage: canonical,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Community Arts", item: "https://communityarts.org.uk/" },
+            { "@type": "ListItem", position: 2, name: "Miki Takekawa", item: "https://communityarts.org.uk/miki-takekawa/journal/" },
+            { "@type": "ListItem", position: 3, name: entry.title, item: canonical },
+          ],
         },
       ],
     };
@@ -109,7 +127,7 @@ const renderMedia = (entry) => {
     root.innerHTML = `
       <header class="dj-article-header">
         <p class="dj-kicker">
-          <span class="dj-category">${escapeHtml(entry.dev_category || "")}</span>
+          <span class="dj-category">${escapeHtml(categoryLabel(entry.dev_category))}</span>
           <span aria-hidden="true">·</span>
           <time datetime="${escapeHtml(window.CAClient.dateInputValue(entry.entry_date))}">${escapeHtml(date)}</time>
         </p>

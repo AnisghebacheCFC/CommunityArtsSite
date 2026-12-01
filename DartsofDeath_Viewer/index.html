@@ -5,8 +5,9 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11151d">
-  <link rel="canonical" href="https://communityarts.org.uk/DartsofDeath_Viewer">
+  <link rel="canonical" href="https://communityarts.org.uk/DartsofDeath_Viewer/">
   <title>Darts of Death · Interactive 3D installation</title>
+  <meta name="description" content="Interactive 3D model of the Darts of Death venue. Rotate and zoom through the measured space in the browser." />
   <style>
     :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     * { box-sizing: border-box; }
@@ -19,6 +20,7 @@
     .panel { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 32px; padding: 18px clamp(16px, 4vw, 45px); border-top: 1px solid #ffffff1c; }
     h1 { font-size: 17px; font-weight: 640; letter-spacing: -.02em; margin: 0 0 5px; }
     .description { font-size: 12px; line-height: 1.65; color: #a8b5c7; margin: 0; }
+    .description a { color: #e6d6a8; }
     .description strong { color: #e6d6a8; font-weight: 600; }
     .actions, .options { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; }
     .actions { margin-top: 9px; }
@@ -56,6 +58,7 @@
       <div>
         <h1>Darts of Death</h1>
         <p class="description">Drag to rotate · Scroll or pinch to zoom · Right-drag to pan</p>
+        <p class="description"><a href="/anis-ghebache/dev-journal/building-an-interactive-3d-venue-for-darts-of-death/">How this model was made</a></p>
         <div class="actions">
           <button type="button" id="reset" disabled>Reset view</button>
         </div>

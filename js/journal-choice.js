@@ -3,7 +3,7 @@ window.CAJournalChoice = (() => {
     community: [],
     dev: ["AI", "Filmmaking", "Animation", "Creative Technology", "Artistic Practice", "Fitness"],
     anna: ["Child Development", "Activities", "Critical Engagement"],
-    miki: ["Workshops", "Exhibitions", "Art Practise"],
+    miki: ["Workshops", "Exhibitions", "Art Practice"],
   };
 
   const LABELS = {
@@ -15,9 +15,12 @@ window.CAJournalChoice = (() => {
 
   const selectedJournal = (root) => root.querySelector('input[name="journal"]:checked')?.value || "community";
 
+  const categoryLabel = (value) => (value === "Art Practise" ? "Art Practice" : value || "");
+
   const fillCategories = (select, journal, current) => {
     const categories = CATEGORIES[journal] || [];
-    const keep = current && categories.includes(current) ? current : "";
+    const canonical = categoryLabel(current);
+    const keep = canonical && categories.includes(canonical) ? canonical : "";
     select.innerHTML =
       `<option value="">Choose a category</option>` +
       categories.map((name) => `<option>${name}</option>`).join("");
@@ -41,5 +44,5 @@ window.CAJournalChoice = (() => {
 
   const placeLabel = (entry) => LABELS[entry.journal] || LABELS.community;
 
-  return { CATEGORIES, LABELS, bind, placeLabel };
+  return { CATEGORIES, LABELS, bind, placeLabel, categoryLabel };
 })();

@@ -24,6 +24,8 @@ jobs:
           node-version: 22
       - name: Build approved journal pages
         run: node scripts/publish-journal.mjs
+      - name: Validate SEO
+        run: node scripts/validate-seo.mjs
       - name: Publish pages
         run: |
           git add index.html sitemap.xml journal anis-ghebache/dev-journal anna-verdes/journal miki-takekawa/journal

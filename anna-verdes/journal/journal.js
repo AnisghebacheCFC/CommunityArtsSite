@@ -15,9 +15,12 @@
     })[char]);
 
   const slugToFilter = new Map();
+  const categoryLabel = (value) => (value === "Art Practise" ? "Art Practice" : value || "");
+
   buttons.forEach((button) => {
     if (button.dataset.slug) slugToFilter.set(button.dataset.slug, button.dataset.filter);
   });
+  if (slugToFilter.has("art-practice")) slugToFilter.set("art-practise", slugToFilter.get("art-practice"));
 
   const labelFor = (filter) => {
     const button = buttons.find((item) => item.dataset.filter === filter);
@@ -74,8 +77,14 @@
     if (empty) empty.hidden = true;
   };
 
+  const hasStaticEntries = () => Boolean(list.querySelector("a"));
+
   if (!window.CAClient?.configured()) {
-    showMessage("Journal entries will appear here once the site is connected and an entry is approved.");
+    if (!hasStaticEntries()) showMessage("Journal entries will appear here once the site is connected and an entry is approved.");
+    else {
+      const initial = location.hash.replace(/^#/, "");
+      apply(initial ? slugToFilter.get(initial) || "all" : "all", false);
+    }
     return;
   }
 
@@ -86,23 +95,28 @@
     });
     const entries = (published || []).filter((entry) => entry.journal === "anna");
     if (!entries.length) {
-      showMessage("No Journal entries have been published yet.");
+      if (!hasStaticEntries()) showMessage("No Journal entries have been published yet.");
+      else {
+        const initial = location.hash.replace(/^#/, "");
+        apply(initial ? slugToFilter.get(initial) || "all" : "all", false);
+      }
       return;
     }
 
     const cards = await Promise.all(
       entries.map(async (entry) => {
         const image = entry.featured_path
-          ? `<img src="${escapeHtml(entry.featured_path)}" alt="" />`
+          ? `<img src="${escapeHtml(entry.featured_path)}" alt="${escapeHtml(entry.title || "Journal photograph")}" />`
           : "";
         const date = window.CAClient.formatDate(entry.entry_date);
         const href = await window.CAJournalUrl(entry.id, `entry.html?id=${encodeURIComponent(entry.id)}`);
-        return `<article class="dj-entry" data-category="${escapeHtml(entry.dev_category || "")}">
+        const category = categoryLabel(entry.dev_category);
+        return `<article class="dj-entry" data-category="${escapeHtml(category)}">
           ${image}
           <p class="dj-meta">
             <time datetime="${escapeHtml(window.CAClient.dateInputValue(entry.entry_date))}">${escapeHtml(date)}</time>
             <span aria-hidden="true">·</span>
-            <span class="dj-category">${escapeHtml(entry.dev_category || "")}</span>
+            <span class="dj-category">${escapeHtml(category)}</span>
           </p>
           <h3><a href="${escapeHtml(href)}">${escapeHtml(entry.title)}</a></h3>
           <p>${escapeHtml(entry.excerpt || "")}</p>

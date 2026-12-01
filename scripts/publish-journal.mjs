@@ -1,6 +1,7 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { categoryLabel, cleanBody, contextForEntry, withBreadcrumb } from "./journal-seo.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const site = "https://communityarts.org.uk";
@@ -108,10 +109,32 @@ const descriptionFrom = (entry) => {
   return text.length > 160 ? `${text.slice(0, 157).trim()}…` : text;
 };
 
-const communityPage = (entry, url) => `<!DOCTYPE html>
+const publisher = {
+  "@type": "Organization",
+  name: "Community Arts",
+  url: `${site}/`,
+  logo: {
+    "@type": "ImageObject",
+    url: `${site}/favicon-192.png`,
+    width: 192,
+    height: 192,
+  },
+};
+
+const articleImage = (entry) => {
+  const pathValue = String(entry.featured_path || "");
+  if (pathValue.includes("token=") || pathValue.includes("/object/sign/")) return "";
+  if (pathValue.startsWith("https://") || pathValue.startsWith("http://")) return pathValue;
+  if (pathValue.startsWith("/")) return `${site}${pathValue}`;
+  return "";
+};
+
+const communityPage = (entry, url, contextHtml = "") => `<!DOCTYPE html>
 <html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(entry.title)} | Community Arts</title>
@@ -126,18 +149,22 @@ const communityPage = (entry, url) => `<!DOCTYPE html>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/styles.css" />
     <script type="application/ld+json">
-      ${JSON.stringify({
-        "@context": "https://schema.org",
+      ${JSON.stringify(withBreadcrumb({
         "@type": "BlogPosting",
         headline: entry.title,
         description: descriptionFrom(entry),
         datePublished: String(entry.entry_date).slice(0, 10),
         inLanguage: "en-GB",
         url,
+        ...(articleImage(entry) ? { image: articleImage(entry) } : {}),
         author: { "@type": "Organization", name: "Community Arts", url: `${site}/` },
-        publisher: { "@type": "Organization", name: "Community Arts", url: `${site}/` },
+        publisher,
         mainEntityOfPage: url,
-      }).replace(/</g, "\\u003c")}
+      }, [
+        { name: "Community Arts", item: `${site}/` },
+        { name: "Community Journal", item: `${site}/#journal` },
+        { name: entry.title, item: url },
+      ])).replace(/</g, "\\u003c")}
     </script>
   </head>
   <body>
@@ -146,9 +173,10 @@ const communityPage = (entry, url) => `<!DOCTYPE html>
       <article id="entry" data-entry-id="${escapeHtml(entry.id)}">
         <time datetime="${escapeHtml(String(entry.entry_date).slice(0, 10))}">${escapeHtml(formatDate(entry.entry_date))}</time>
         <h1>${escapeHtml(entry.title)}</h1>
-        <div class="prose">${entry.body_html || ""}</div>
+        <div class="prose">${cleanBody(entry.body_html)}</div>
         <div id="entry-media" class="entry-media"></div>
         <div class="reactions" data-reactions></div>
+        ${contextHtml}
       </article>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -160,7 +188,7 @@ const communityPage = (entry, url) => `<!DOCTYPE html>
 </html>
 `;
 
-const personalPage = (entry, url, journal) => {
+const personalPage = (entry, url, journal, contextHtml = "") => {
   const people = {
     dev: ["Anis Ghebache", "/anis-ghebache/dev-journal/dev-journal.css", `${site}/anis-ghebache/dev-journal/`],
     anna: ["Anna Verdes", "/anna-verdes/journal/journal.css", `${site}/anna-verdes/journal/`],
@@ -171,6 +199,8 @@ const personalPage = (entry, url, journal) => {
 <html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(entry.title)} | ${escapeHtml(author)}</title>
@@ -187,19 +217,23 @@ const personalPage = (entry, url, journal) => {
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="${css}" />
     <script type="application/ld+json">
-      ${JSON.stringify({
-        "@context": "https://schema.org",
+      ${JSON.stringify(withBreadcrumb({
         "@type": "BlogPosting",
         headline: entry.title,
         description: descriptionFrom(entry),
         datePublished: String(entry.entry_date).slice(0, 10),
-        articleSection: entry.dev_category || undefined,
+        ...(entry.dev_category ? { articleSection: entry.dev_category } : {}),
         inLanguage: "en-GB",
         url,
+        ...(articleImage(entry) ? { image: articleImage(entry) } : {}),
         author: { "@type": "Person", name: author, url: authorUrl },
-        publisher: { "@type": "Organization", name: "Community Arts", url: `${site}/` },
+        publisher,
         mainEntityOfPage: url,
-      }).replace(/</g, "\\u003c")}
+      }, [
+        { name: "Community Arts", item: `${site}/` },
+        { name: author, item: authorUrl },
+        { name: entry.title, item: url },
+      ])).replace(/</g, "\\u003c")}
     </script>
   </head>
   <body>
@@ -220,8 +254,9 @@ const personalPage = (entry, url, journal) => {
             <h1>${escapeHtml(entry.title)}</h1>
             <p class="dj-byline">By <a rel="author" href="${journals[journal].archive}">${escapeHtml(author)}</a></p>
           </header>
-          <div class="dj-prose">${entry.body_html || ""}</div>
+          <div class="dj-prose">${cleanBody(entry.body_html)}</div>
           <div id="entry-media" class="entry-media"></div>
+          ${contextHtml}
         </article>
       </div>
     </main>
@@ -241,7 +276,7 @@ const communityCard = (entry, href) => `<article class="journal-card" data-entry
         <time datetime="${escapeHtml(String(entry.entry_date).slice(0, 10))}">${escapeHtml(formatDate(entry.entry_date))}</time>
         <h3>${escapeHtml(entry.title)}</h3>
         <p>${escapeHtml(entry.excerpt || "")}</p>
-        <a href="${href}">Read the full entry</a>
+        <a href="${href}">Read the full entry<span class="visually-hidden">: ${escapeHtml(entry.title)}</span></a>
         <div class="reactions" data-reactions></div>
       </article>`;
 
@@ -260,7 +295,9 @@ const loadEntries = async (journal) => {
   const full = [];
   for (const item of entries || []) {
     const { entry } = await callJournal({ action: "get", id: item.id });
-    if (entry?.journal === journal && (!entry.status || entry.status === "approved")) full.push(entry);
+    if (entry?.journal === journal && (!entry.status || entry.status === "approved")) {
+      full.push({ ...entry, dev_category: categoryLabel(entry.dev_category) });
+    }
   }
   return full;
 };
@@ -303,18 +340,33 @@ for (const oldPath of previous) {
 for (const { journal, config, entries } of batches) {
   const cards = [];
   const used = new Set();
-  for (const entry of entries) {
+  const prepared = entries.map((entry) => {
     const slug = uniqueSlug(entry.title, entry.id, used);
     const relative = `${config.folder.replaceAll("\\", "/")}/${slug}`;
     const href = `/${relative}/`;
-    const url = `${site}${href}`;
-    const html = journal === "community" ? communityPage(entry, url) : personalPage(entry, url, journal);
-    const directory = path.join(root, config.folder, slug);
+    return {
+      entry,
+      slug,
+      relative,
+      href,
+      title: entry.title,
+      text: `${entry.title}\n${entry.excerpt || ""}\n${cleanBody(entry.body_html)}`,
+    };
+  });
+  const ordered = [...prepared].sort((a, b) => String(b.entry.entry_date).localeCompare(String(a.entry.entry_date)));
+  for (const item of prepared) {
+    const index = ordered.findIndex((candidate) => candidate.entry.id === item.entry.id);
+    const contextHtml = contextForEntry({ journal, slug: item.slug, text: item.text, ordered, index });
+    const url = `${site}${item.href}`;
+    const html = journal === "community"
+      ? communityPage(item.entry, url, contextHtml)
+      : personalPage(item.entry, url, journal, contextHtml);
+    const directory = path.join(root, config.folder, item.slug);
     await mkdir(directory, { recursive: true });
     await writeFile(path.join(directory, "index.html"), html);
-    published.push(relative);
-    redirects[entry.id] = href;
-    cards.push(config.card === "community" ? communityCard(entry, href) : personalCard(entry, href));
+    published.push({ relative: item.relative, date: String(item.entry.entry_date).slice(0, 10) });
+    redirects[item.entry.id] = item.href;
+    cards.push(config.card === "community" ? communityCard(item.entry, item.href) : personalCard(item.entry, item.href));
   }
   const list = await readFile(config.listFile, "utf8");
   const empty = config.card === "community"
@@ -326,12 +378,12 @@ for (const { journal, config, entries } of batches) {
 
 await mkdir(path.join(root, "journal"), { recursive: true });
 await writeFile(path.join(root, "journal", "redirects.json"), `${JSON.stringify(redirects, null, 2)}\n`);
-await writeFile(manifestPath, `${JSON.stringify({ paths: published }, null, 2)}\n`);
+await writeFile(manifestPath, `${JSON.stringify({ paths: published.map((item) => item.relative) }, null, 2)}\n`);
 
 const sitemapPath = path.join(root, "sitemap.xml");
 const sitemap = await readFile(sitemapPath, "utf8");
 const urls = published
-  .map((relative) => `  <url>\n    <loc>${site}/${relative}/</loc>\n  </url>`)
+  .map((item) => `  <url>\n    <loc>${site}/${item.relative}/</loc>\n    <lastmod>${item.date}</lastmod>\n  </url>`)
   .join("\n");
 await writeFile(
   sitemapPath,

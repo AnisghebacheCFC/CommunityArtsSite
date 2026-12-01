@@ -79,7 +79,8 @@
 
   const entryPlace = (entry) => {
     const label = window.CAJournalChoice.placeLabel(entry);
-    return entry.dev_category ? `${label} · ${entry.dev_category}` : label;
+    const category = window.CAJournalChoice.categoryLabel(entry.dev_category);
+    return category ? `${label} · ${category}` : label;
   };
 
   const journalChoice = window.CAJournalChoice.bind({
