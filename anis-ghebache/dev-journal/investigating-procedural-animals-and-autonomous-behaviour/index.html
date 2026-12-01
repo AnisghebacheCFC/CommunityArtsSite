@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Investigating Procedural Animals and Autonomous Behaviour | Anis Ghebache</title>
+    <meta name="description" content="Exploring Procedural Character Generation As I continue developing the Community Arts website, I have been considering how its interactive tower could evolve…" />
+    <meta name="author" content="Anis Ghebache" />
+    <meta name="theme-color" content="#100e0c" />
+    <link rel="canonical" href="https://communityarts.org.uk/anis-ghebache/dev-journal/investigating-procedural-animals-and-autonomous-behaviour/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Investigating Procedural Animals and Autonomous Behaviour | Anis Ghebache" />
+    <meta property="og:description" content="Exploring Procedural Character Generation As I continue developing the Community Arts website, I have been considering how its interactive tower could evolve…" />
+    <meta property="og:url" content="https://communityarts.org.uk/anis-ghebache/dev-journal/investigating-procedural-animals-and-autonomous-behaviour/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/anis-ghebache/dev-journal/dev-journal.css" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"BlogPosting","headline":"Investigating Procedural Animals and Autonomous Behaviour","description":"Exploring Procedural Character Generation As I continue developing the Community Arts website, I have been considering how its interactive tower could evolve…","datePublished":"2026-11-25","articleSection":"Creative Technology","inLanguage":"en-GB","url":"https://communityarts.org.uk/anis-ghebache/dev-journal/investigating-procedural-animals-and-autonomous-behaviour/","author":{"@type":"Person","name":"Anis Ghebache","url":"https://communityarts.org.uk/anis-ghebache/dev-journal/"},"publisher":{"@type":"Organization","name":"Community Arts","url":"https://communityarts.org.uk/"},"mainEntityOfPage":"https://communityarts.org.uk/anis-ghebache/dev-journal/investigating-procedural-animals-and-autonomous-behaviour/"}
+    </script>
+  </head>
+  <body>
+    <a class="dj-skip" href="#content">Skip to content</a>
+    <header class="dj-bar">
+      <a class="dj-home" href="/">Community Arts</a>
+      <a href="/anis-ghebache/dev-journal/">Journal</a>
+    </header>
+    <main id="content" class="dj-main" tabindex="-1">
+      <div class="dj-reading">
+        <article class="dj-article" data-entry-id="5575155a-8a2a-4124-8f71-9a91ec0da1db">
+          <header class="dj-article-header">
+            <p class="dj-kicker">
+              <span class="dj-category">Creative Technology</span>
+              <span aria-hidden="true">·</span>
+              <time datetime="2026-11-25">25 November 2026</time>
+            </p>
+            <h1>Investigating Procedural Animals and Autonomous Behaviour</h1>
+            <p class="dj-byline">By <a rel="author" href="/anis-ghebache/dev-journal/">Anis Ghebache</a></p>
+          </header>
+          <div class="dj-prose"><h1><span style="font-size: clamp(2.8rem, 8vw, 6rem); font-style: inherit; font-variant-ligatures: inherit; font-variant-caps: inherit;">Exploring Procedural Character Generation</span></h1><p>As I continue developing the Community Arts website, I have been considering how its interactive tower could evolve into an environment that feels increasingly alive. The animated vegetation, oak tree, clouds and rolling hills have already contributed towards establishing an environmental identity. However, I would like to investigate how autonomous characters could introduce another dimension to the installation.</p><p>I recently began exploring the Procedural Animals library, which contains examples of computationally generated animals implemented using Three.js. One example that particularly interested me was an animated crow.</p><p>What initially attracted me to the demonstration was the extent to which the animal's behaviour could be manipulated. Users can select a position on the ground and have the bird navigate towards it. The animal also possesses different behavioural capabilities, including walking, flying, eating and attacking.</p><p>One particularly interesting feature was a visual indicator displaying the distribution of weight between the bird's feet during locomotion. This encouraged me to consider how procedural animation can extend beyond the playback of predetermined animation sequences and instead respond to changing physical and environmental conditions.</p><h2>The Visual Characteristics of Procedural Generation</h2><p>The crow possessed certain visual imperfections, particularly around the positioning of its eyes. When observing the model, I felt that its appearance suggested it had been generated computationally rather than individually sculpted by a character artist.</p><p>This distinction interested me because procedural generation can produce a recognisable visual language of its own. The appearance of an object emerges from the parameters and rules governing its construction rather than exclusively from direct artistic manipulation.</p><p>Although some of these characteristics might require refinement, I do not necessarily consider every irregularity a failure. There is an interesting relationship between computational construction and artistic authorship, particularly when an existing procedural system is subsequently adapted to fulfil a different creative intention.</p><p>Since the Community Arts installation already uses Three.js, the library presents an opportunity to investigate how existing computational systems can be repurposed within my own creative practice.</p><h2>Developing Autonomous Behaviour</h2><p>Rather than allowing visitors to directly control the bird, I would prefer for it to behave autonomously within the installation.</p><p>Initially, I considered establishing a designated area within which the animal could walk, alongside a series of locations where it could land and perch. These locations could include individual bricks within the tower and branches belonging to the oak tree.</p><p>The animal could independently transition between walking, flying, landing and resting. This would introduce activity that does not occur exclusively in response to visitor input.</p><p>A finite-state machine could provide a relatively straightforward framework for organising these behaviours. Each state would correspond to a particular activity, with transitions determined by environmental conditions, elapsed time or interactions with the tower.</p><p>This would allow me to create the impression of independent behaviour without necessarily implementing an elaborate artificial intelligence system.</p><h2>Responding to the Interactive Environment</h2><p>One particularly interesting possibility is establishing a relationship between the bird and the rotational movement of the tower.</p><p>While perched on an individual brick, the animal could remain attached to that brick as the visitor rotates the structure. However, if the rotational speed exceeds a particular threshold, the bird could take flight.</p><p>This would introduce a responsive relationship between the animal and the visitor's actions without requiring direct interaction with the animal itself.</p><p>Technically, this could potentially be achieved by associating the bird's resting position with the transformation of the selected brick and monitoring the angular velocity of the tower.</p><p>The animal would transition into its flight state once the movement exceeds a defined threshold.</p><p>This approach could communicate the impression of physical responsiveness without requiring a particularly demanding physics simulation.</p><h2>Reflecting on Procedural Complexity</h2><p>Although the Procedural Animals demonstration contains numerous behavioural capabilities, I do not necessarily need to reproduce every available feature.</p><p>The objective is not to demonstrate the maximum technical potential of the library, but to identify which behaviours contribute meaningfully towards the installation.</p><p>I am particularly interested in how relatively simple computational rules can produce the impression of a living environment.</p><p>An animal that moves between different locations, responds to disturbances and occasionally rests may communicate a convincing sense of autonomy without requiring an extensive behavioural system.</p><p>This investigation has encouraged me to consider procedural animation as more than a technical method of producing movement. It can also establish relationships between objects, communicate environmental conditions and contribute towards the artistic identity of an interactive space.</p><p>My next consideration is how these behaviours could fulfil a more specific communicative function within the Community Arts installation.</p><h2>References</h2><ul><li><p>Three.js. <a href="https://threejs.org/docs/">Official documentation</a>.</p></li><li><p>Procedural Animals. Three.js procedural animal generation and animation library.</p></li><li><p>Millington, I. (2019). <em>AI for Games</em>. Third edition. CRC Press.</p></li></ul></div>
+          <div id="entry-media" class="entry-media"></div>
+        </article>
+      </div>
+    </main>
+    <footer class="dj-footer">
+      <p><a href="/">Community Arts</a> · Elephant &amp; Castle, Southwark</p>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="/js/config.js"></script>
+    <script src="/js/client.js"></script>
+    <script src="/js/entry-media.js"></script>
+  </body>
+</html>
