@@ -363,10 +363,6 @@ body {
   line-height: 0.95;
 }
 
-#tower-participation + .about {
-  padding-top: 0;
-}
-
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -780,7 +776,6 @@ h2 {
 }
 
 .tower-feature {
-  --tower-more: 3.6rem;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -920,35 +915,6 @@ h2 {
   min-height: 0;
   height: auto;
   border: 0;
-}
-
-.tower-more {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  flex: 0 0 var(--tower-more);
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.2rem;
-  min-height: 44px;
-  color: var(--ink);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.tower-more svg {
-  width: 1.6rem;
-  height: 1.6rem;
-  animation: pulse 1.6s ease-in-out infinite;
-}
-
-.tower-more:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 4px;
 }
 
 #about {

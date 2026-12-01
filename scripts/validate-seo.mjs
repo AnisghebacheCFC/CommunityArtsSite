@@ -144,8 +144,6 @@ for (const file of htmlFiles) {
 
 const tower = fs.readFileSync(path.join(root, "tower", "index.html"), "utf8");
 if (!/name="robots" content="noindex"/i.test(tower)) errors.push("tower/index.html is indexable");
-const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
-if (!home.includes("id=\"tower-participation\"")) errors.push("homepage has no crawlable Tower description");
 if (locs.some((loc) => loc.includes("/tower/"))) errors.push("sitemap includes the embedded Tower page");
 
 if (errors.length) {
