@@ -903,19 +903,11 @@ h2 {
 @media (max-width: 860px) {
   .site-banner {
     grid-template-columns: 1fr auto;
-    padding: 0.55rem 0.85rem 0.45rem;
+    padding: 0.55rem 0.85rem;
   }
 
   .site-banner-nav {
-    grid-column: 1 / -1;
-    justify-content: space-between;
-    gap: 0.7rem;
-    overflow-x: auto;
-  }
-
-  .site-banner-nav a {
-    font-size: 0.86rem;
-    white-space: nowrap;
+    display: none;
   }
 }
 
