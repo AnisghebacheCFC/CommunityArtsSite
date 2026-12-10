@@ -60,6 +60,36 @@ const linkifyText = (text) =>
     return `<a href="${escapeHtml(href)}">${escapeHtml(siteHost(trimmed))}</a>${trailing}`;
   });
 
+const partnerVenues = [
+  ["UAL’s Community Exchanges", "https://www.arts.ac.uk/colleges/camberwell-college-of-arts/partnerships-knowledge-exchange/community-exchanges"],
+  ["UAL's Community Exchanges", "https://www.arts.ac.uk/colleges/camberwell-college-of-arts/partnerships-knowledge-exchange/community-exchanges"],
+  ["UAL Community Exchanges", "https://www.arts.ac.uk/colleges/camberwell-college-of-arts/partnerships-knowledge-exchange/community-exchanges"],
+  ["Camberwell College of Arts", "https://www.arts.ac.uk/colleges/camberwell-college-of-arts"],
+  ["Two Temple Place", "https://twotempleplace.org/"],
+  ["Walworth Living Room", "https://www.walworthlivingroom.org/"],
+  ["Hypha Studios", "https://hyphastudios.com/"],
+  ["Trinity Centre", "https://www.trinitycollegecentre.org/"],
+  ["Barbican Conservatory", "https://www.barbican.org.uk/visit/conservatory"],
+  ["PlantSocieTree", "https://www.plantsocietree.com/"],
+  ["Societree", "https://www.plantsocietree.com/"],
+  ["Walworth Garden", "https://walworthgarden.org.uk/"],
+  ["Bird & Blend Tea Co.", "https://www.birdandblendtea.com/"],
+  ["Bird &amp; Blend Tea Co.", "https://www.birdandblendtea.com/"],
+  ["Draper Hall", "https://www.drapertogether.org/"],
+];
+
+const partnerPattern = new RegExp(
+  partnerVenues.map(([name]) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+  "g",
+);
+
+const linkPartnerText = (text) =>
+  text.replace(partnerPattern, (match) => {
+    const href = partnerVenues.find(([name]) => name === match)?.[1];
+    if (!href) return match;
+    return `<a class="institution-link" href="${href}" target="_blank" rel="noopener noreferrer">${match}</a>`;
+  });
+
 const linkifyUrls = (html) => {
   let inAnchor = 0;
   return html.replace(/(<[^>]+>)|([^<]+)/g, (match, tag, text) => {
@@ -68,7 +98,19 @@ const linkifyUrls = (html) => {
       else if (/^<\/a>/i.test(tag)) inAnchor = Math.max(0, inAnchor - 1);
       return siteHost(tag);
     }
-    return inAnchor ? text : linkifyText(text);
+    return inAnchor ? text : linkifyText(linkPartnerText(text));
+  });
+};
+
+export const linkPartnerVenues = (html) => {
+  let inAnchor = 0;
+  return String(html || "").replace(/(<[^>]+>)|([^<]+)/g, (match, tag, text) => {
+    if (tag) {
+      if (/^<a\b/i.test(tag) && !/\/>$/.test(tag)) inAnchor += 1;
+      else if (/^<\/a>/i.test(tag)) inAnchor = Math.max(0, inAnchor - 1);
+      return tag;
+    }
+    return inAnchor ? text : linkPartnerText(text);
   });
 };
 

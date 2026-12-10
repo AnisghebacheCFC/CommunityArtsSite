@@ -674,3 +674,18 @@ figcaption {
     break-inside: avoid;
   }
 }
+
+a.institution-link {
+  font-weight: 400;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+a.institution-link:hover,
+a.institution-link:focus-visible {
+  text-decoration-color: currentColor;
+}
