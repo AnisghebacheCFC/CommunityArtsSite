@@ -1,7 +1,6 @@
 (() => {
   const REACTIONS = [
     ["love", "❤️", "Love", "/images/reactions/heart.webp"],
-    ["applaud", "👏", "Applaud", "/images/reactions/applause.webp"],
     ["inspired", "💡", "Inspired", "/images/reactions/inspired.webp"],
     ["growth", "🌱", "Growth", "/images/reactions/growth.webp"],
     ["together", "🤝", "Together", "/images/reactions/together.webp"],
@@ -22,7 +21,10 @@
       const name = button.dataset.reaction;
       const count = bar.querySelector(`[data-count="${name}"]`);
       const chosen = mine.includes(name);
-      if (count) count.textContent = String(counts[name] || 0);
+      const total = counts[name] || 0;
+      if (count) count.textContent = String(total);
+      const label = button.dataset.label || name;
+      button.setAttribute("aria-label", total ? `${label}, ${total}` : label);
       button.setAttribute("aria-pressed", chosen ? "true" : "false");
       button.disabled = chosen;
     });
@@ -127,7 +129,7 @@
     bar.setAttribute("aria-label", "Reactions");
     bar.innerHTML = REACTIONS.map(
       ([name, emoji, label]) =>
-        `<button type="button" data-reaction="${name}" aria-pressed="false"><span aria-hidden="true">${emoji}</span> ${label} <span class="reactions-count" data-count="${name}">0</span></button>`,
+        `<button type="button" data-reaction="${name}" data-label="${label}" aria-label="${label}" aria-pressed="false"><span aria-hidden="true">${emoji}</span><span class="reactions-count" data-count="${name}">0</span></button>`,
     ).join("");
 
     const id = clientId();
@@ -176,4 +178,51 @@
 
   window.CAReactions = { mount, mountAll };
   if (!document.getElementById("journal-list")) mountAll();
+
+  const tip = document.createElement("p");
+  tip.className = "reaction-tip";
+  tip.setAttribute("role", "tooltip");
+  tip.hidden = true;
+  document.body.appendChild(tip);
+
+  const reactionButton = (target) => target instanceof Element && target.closest(".reactions button");
+
+  const showTip = (button) => {
+    const label = button?.dataset.label;
+    if (!label) {
+      tip.hidden = true;
+      return;
+    }
+    tip.textContent = label;
+    tip.hidden = false;
+    const buttonBox = button.getBoundingClientRect();
+    const tipBox = tip.getBoundingClientRect();
+    const left = Math.min(
+      window.innerWidth - tipBox.width - 8,
+      Math.max(8, buttonBox.left + buttonBox.width / 2 - tipBox.width / 2),
+    );
+    tip.style.left = `${left}px`;
+    tip.style.top = `${Math.max(8, buttonBox.top - tipBox.height - 8)}px`;
+  };
+
+  document.addEventListener("pointerover", (event) => {
+    const button = reactionButton(event.target);
+    if (button) showTip(button);
+  });
+  document.addEventListener("pointerout", (event) => {
+    const button = reactionButton(event.target);
+    if (!button) return;
+    if (reactionButton(event.relatedTarget) === button) return;
+    tip.hidden = true;
+  });
+  document.addEventListener("focusin", (event) => {
+    const button = reactionButton(event.target);
+    if (button) showTip(button);
+  });
+  document.addEventListener("focusout", (event) => {
+    if (reactionButton(event.target)) tip.hidden = true;
+  });
+  window.addEventListener("scroll", () => {
+    tip.hidden = true;
+  }, true);
 })();

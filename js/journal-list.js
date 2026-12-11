@@ -11,89 +11,41 @@
       "'": "&#39;",
     })[char]);
 
-  const categoryFor = (card) => {
-    const explicit = card.getAttribute("data-category");
-    if (explicit) return explicit;
-    const text = `${card.querySelector("h3")?.textContent || ""} ${card.querySelector("p")?.textContent || ""}`.toLowerCase();
-    if (text.includes("horniman") || text.includes("r-urban")) return "Field Visits";
-    if (/\b(dye|walnut|cabbage|blueberry|print)/.test(text)) return "Botanical Ink & R&D";
-    return "Workshops";
-  };
-
-  let current = "All";
-
-  const applyFilter = (name) => {
-    current = name || "All";
-    root.querySelectorAll(".journal-card").forEach((card) => {
-      card.hidden = current !== "All" && card.dataset.category !== current;
-    });
-    document.querySelectorAll("[data-journal-filter]").forEach((control) => {
-      if (control.tagName !== "BUTTON") return;
-      control.setAttribute("aria-pressed", control.dataset.journalFilter === current ? "true" : "false");
-    });
+  const tidyExcerpt = (value) => {
+    let text = String(value ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!text) return "";
+    if (/[.!?…]$/.test(text) && text.length <= 160) return text;
+    if (text.length > 140) text = text.slice(0, 140);
+    text = text.replace(/[…\s]+$/u, "").trim();
+    if (!/[.!?]$/.test(text)) {
+      const cut = text.lastIndexOf(" ");
+      if (cut > 24) text = text.slice(0, cut);
+      text = text.replace(/[,:;–—-]+$/u, "");
+      text = `${text}…`;
+    }
+    return text;
   };
 
   const enhance = () => {
-    const cards = [...root.querySelectorAll(".journal-card")];
-    cards.forEach((card) => {
-      const category = categoryFor(card);
-      card.dataset.category = category;
-      let tag = card.querySelector(".journal-tag");
-      if (!tag) {
-        tag = document.createElement("span");
-        tag.className = "journal-tag";
-        const time = card.querySelector("time");
-        if (time) time.insertAdjacentElement("afterend", tag);
-        else card.prepend(tag);
-      }
-      tag.textContent = category;
-      const link = card.querySelector("a");
-      if (link) {
-        const hidden = link.querySelector(".visually-hidden")?.textContent || "";
-        link.replaceChildren(document.createTextNode("Read entry →"));
-        if (hidden) {
-          const span = document.createElement("span");
-          span.className = "visually-hidden";
-          span.textContent = hidden.startsWith(":") ? hidden : `: ${hidden}`;
-          link.append(span);
-        }
-      }
-      card.classList.toggle("has-image", Boolean(card.querySelector("img")));
+    root.querySelectorAll(".journal-card").forEach((card) => {
+      card.querySelector(".journal-tag")?.remove();
+      const paragraph = card.querySelector("p");
+      if (paragraph) paragraph.textContent = tidyExcerpt(paragraph.textContent);
+      const heading = card.querySelector("h3");
+      const stray = [...card.querySelectorAll("a")].find((link) => !heading?.contains(link));
+      stray?.remove();
     });
-    const count = document.getElementById("journal-count");
-    if (count) {
-      const total = cards.length;
-      count.textContent = `${total} Documented Session${total === 1 ? "" : "s"}`;
-    }
   };
 
-  const sizeArchive = () => {
-    const scroll = document.querySelector(".journal-scroll");
-    const head = document.querySelector(".journal-archive-head");
-    const card = scroll?.querySelector(".journal-card:not([hidden])");
-    if (!scroll || !head || !card) return;
-    const gap = parseFloat(getComputedStyle(scroll.querySelector(".journal-list")).rowGap) || 0;
-    const height = head.getBoundingClientRect().height + card.getBoundingClientRect().height * 3.5 + gap * 3;
-    scroll.style.maxHeight = `${Math.ceil(height)}px`;
-  };
+  let fitJournal = () => {};
 
-  const finish = () => {
+  let finish = () => {
     enhance();
     window.CAReactions?.mountAll();
-    applyFilter(current);
-    requestAnimationFrame(sizeArchive);
+    fitJournal();
   };
-
-  window.addEventListener("resize", sizeArchive);
-
-  document.querySelectorAll("[data-journal-filter]").forEach((control) => {
-    control.addEventListener("click", (event) => {
-      applyFilter(control.dataset.journalFilter);
-      if (control.tagName !== "A") return;
-      event.preventDefault();
-      document.getElementById("journal")?.scrollIntoView({ block: "start" });
-    });
-  });
 
   const keepStatic = () => {
     if (root.querySelector("a")) {
@@ -108,10 +60,7 @@
       root.innerHTML =
         "<p class='status'>Journal entries will appear here once the site is connected to Supabase and an entry is approved.</p>";
     }
-    return;
-  }
-
-  window.CAClient.callFunction("public-journal", {
+  } else window.CAClient.callFunction("public-journal", {
     action: "list",
     journal: "community",
   })
@@ -128,13 +77,11 @@
             ? `<img src="${escapeHtml(entry.featured_path)}" alt="${title || "Journal photograph"}" loading="lazy" decoding="async" />`
             : "";
           const href = await window.CAJournalUrl(entry.id, `entry.html?id=${encodeURIComponent(entry.id)}`);
-          const category = entry.category ? ` data-category="${escapeHtml(entry.category)}"` : "";
-          return `<article class="journal-card" data-entry-id="${escapeHtml(entry.id)}"${category}>
+          return `<article class="journal-card" data-entry-id="${escapeHtml(entry.id)}">
         ${image}
         <time datetime="${escapeHtml(entry.entry_date)}">${window.CAClient.formatDate(entry.entry_date)}</time>
-        <h3>${title}</h3>
-        <p>${escapeHtml(entry.excerpt || "")}</p>
-        <a href="${escapeHtml(href)}">Read the full entry<span class="visually-hidden">: ${title}</span></a>
+        <h3><a href="${escapeHtml(href)}">${title}</a></h3>
+        <p>${escapeHtml(tidyExcerpt(entry.excerpt || ""))}</p>
         <div class="reactions" data-reactions></div>
       </article>`;
         }),
@@ -149,4 +96,111 @@
         finish();
       }
     });
+
+  const scroller = document.querySelector(".journal-scroll");
+  if (scroller) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let target = scroller.scrollTop;
+    let glideFrame = 0;
+    let glideStamp = 0;
+
+    const maxScroll = () => Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    const intended = () => (glideFrame ? target : scroller.scrollTop);
+
+    const glideTo = (next) => {
+      target = Math.min(maxScroll(), Math.max(0, next));
+      if (reducedMotion.matches) {
+        scroller.scrollTop = target;
+        glideFrame = 0;
+        return;
+      }
+      if (glideFrame) return;
+      glideStamp = performance.now();
+      const step = (now) => {
+        const elapsed = Math.min(34, now - glideStamp);
+        glideStamp = now;
+        const diff = target - scroller.scrollTop;
+        if (Math.abs(diff) < 0.4) {
+          scroller.scrollTop = target;
+          glideFrame = 0;
+          return;
+        }
+        scroller.scrollTop += diff * (1 - Math.exp(-elapsed / 85));
+        glideFrame = requestAnimationFrame(step);
+      };
+      glideFrame = requestAnimationFrame(step);
+    };
+
+    fitJournal = () => {
+      const cards = [...scroller.querySelectorAll(".journal-card")].filter((card) => !card.hidden);
+      const latest = cards[0];
+      if (!latest) return;
+      const following = cards[1];
+      const box = getComputedStyle(scroller);
+      const list = scroller.querySelector(".journal-list");
+      const listStyle = list ? getComputedStyle(list) : null;
+      const padding = (parseFloat(box.paddingTop) || 0) + (parseFloat(box.paddingBottom) || 0);
+      const margin = listStyle ? parseFloat(listStyle.marginTop) || 0 : 0;
+      const gap = listStyle ? parseFloat(listStyle.rowGap) || 0 : 0;
+      const peek = following ? following.offsetHeight / 3 : 0;
+      const height = Math.ceil(padding + margin + latest.offsetHeight + (following ? gap : 0) + peek);
+      scroller.style.height = `${height}px`;
+      scroller.style.maxHeight = `${height}px`;
+    };
+
+    const watched = new ResizeObserver(() => fitJournal());
+    const watchCards = () => {
+      watched.disconnect();
+      scroller.querySelectorAll(".journal-card").forEach((card, index) => {
+        if (index < 2) watched.observe(card);
+      });
+      fitJournal();
+    };
+    watchCards();
+    scroller.addEventListener("load", watchCards, true);
+    window.addEventListener("resize", fitJournal);
+    const originalFinish = finish;
+    finish = () => {
+      originalFinish();
+      watchCards();
+    };
+
+    const wheelPixels = (event) => {
+      if (event.deltaMode === 1) return event.deltaY * 16;
+      if (event.deltaMode === 2) return event.deltaY * window.innerHeight;
+      return event.deltaY;
+    };
+    const pageAtBottom = () =>
+      window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+
+    window.addEventListener(
+      "wheel",
+      (event) => {
+        const delta = wheelPixels(event);
+        if (!delta || event.ctrlKey) return;
+        const over = event.target instanceof Element && Boolean(event.target.closest(".journal-scroll"));
+        if (delta > 0) {
+          if (!pageAtBottom()) {
+            if (!over) return;
+            event.preventDefault();
+            window.scrollBy(0, delta);
+            return;
+          }
+          const current = intended();
+          if (current >= maxScroll() - 1) return;
+          event.preventDefault();
+          glideTo(current + delta);
+          return;
+        }
+        if (!over) return;
+        const current = intended();
+        if (current <= 1) return;
+        event.preventDefault();
+        const next = current + delta;
+        glideTo(Math.max(0, next));
+        if (next < 0) window.scrollBy(0, next);
+      },
+      { passive: false },
+    );
+  }
 })();
