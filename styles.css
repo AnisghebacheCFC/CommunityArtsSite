@@ -985,21 +985,27 @@ h2 {
 }
 
 .site-banner {
+  position: relative;
+  z-index: 2;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   margin: 0;
-  padding-block: 1rem;
+  padding-block: 0.55rem;
+  padding-inline: clamp(1.25rem, 4vw, 2rem);
   background: #f7f1e6;
   border-bottom: 1px solid #e3d3c2;
+  box-shadow: 0 2px 10px rgba(45, 35, 25, 0.14);
 }
 
 .site-brand {
   display: flex;
   align-items: center;
   gap: 0.55rem;
+  width: 100%;
+  max-width: 54rem;
+  margin-inline: auto;
   color: #3c2418;
-  text-decoration: none;
 }
 
 .site-brand img {
