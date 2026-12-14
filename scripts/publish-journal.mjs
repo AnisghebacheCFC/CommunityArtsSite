@@ -272,11 +272,27 @@ const personalPage = (entry, url, journal, contextHtml = "") => {
 `;
 };
 
+const tidyExcerpt = (value) => {
+  let text = String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return "";
+  if (/[.!?…]$/.test(text) && text.length <= 160) return text;
+  if (text.length > 140) text = text.slice(0, 140);
+  text = text.replace(/[…\s]+$/u, "").trim();
+  if (!/[.!?]$/.test(text)) {
+    const cut = text.lastIndexOf(" ");
+    if (cut > 24) text = text.slice(0, cut);
+    text = text.replace(/[,:;–—-]+$/u, "");
+    text = `${text}…`;
+  }
+  return text;
+};
+
 const communityCard = (entry, href) => `<article class="journal-card" data-entry-id="${escapeHtml(entry.id)}">
         <time datetime="${escapeHtml(String(entry.entry_date).slice(0, 10))}">${escapeHtml(formatDate(entry.entry_date))}</time>
-        <h3>${escapeHtml(entry.title)}</h3>
-        <p>${escapeHtml(entry.excerpt || "")}</p>
-        <a href="${href}">Read the full entry<span class="visually-hidden">: ${escapeHtml(entry.title)}</span></a>
+        <h3><a href="${href}">${escapeHtml(entry.title)}</a></h3>
+        <p>${escapeHtml(tidyExcerpt(entry.excerpt || ""))}</p>
         <div class="reactions" data-reactions></div>
       </article>`;
 

@@ -53,12 +53,29 @@ const promoteSubheadings = (html) =>
   );
 
 const linkifyText = (text) =>
-  text.replace(/https?:\/\/[^\s<]+/g, (url) => {
+  text.replace(/https?:\/\/[^\s<>"']+/g, (url) => {
     const trimmed = url.replace(/[)\].,;:!?]+$/g, "");
     const trailing = url.slice(trimmed.length);
     const href = siteHost(trimmed);
     return `<a href="${escapeHtml(href)}">${escapeHtml(siteHost(trimmed))}</a>${trailing}`;
   });
+
+const anchorDepth = (tag, depth) => {
+  if (/^<a\b/i.test(tag) && !/\/>$/.test(tag)) return depth + 1;
+  if (/^<\/a>/i.test(tag)) return Math.max(0, depth - 1);
+  return depth;
+};
+
+const mapOutsideAnchors = (html, transform) => {
+  let depth = 0;
+  return String(html).replace(/(<[^>]+>)|([^<]+)/g, (match, tag, text) => {
+    if (tag) {
+      depth = anchorDepth(tag, depth);
+      return tag;
+    }
+    return depth ? text : transform(text);
+  });
+};
 
 const partnerVenues = [
   ["UAL’s Community Exchanges", "https://www.arts.ac.uk/colleges/camberwell-college-of-arts/partnerships-knowledge-exchange/community-exchanges"],
@@ -91,28 +108,18 @@ const linkPartnerText = (text) =>
   });
 
 const linkifyUrls = (html) => {
-  let inAnchor = 0;
+  let depth = 0;
   return html.replace(/(<[^>]+>)|([^<]+)/g, (match, tag, text) => {
     if (tag) {
-      if (/^<a\b/i.test(tag) && !/\/>$/.test(tag)) inAnchor += 1;
-      else if (/^<\/a>/i.test(tag)) inAnchor = Math.max(0, inAnchor - 1);
+      depth = anchorDepth(tag, depth);
       return siteHost(tag);
     }
-    return inAnchor ? text : linkifyText(linkPartnerText(text));
+    if (depth) return text;
+    return mapOutsideAnchors(linkPartnerText(text), linkifyText);
   });
 };
 
-export const linkPartnerVenues = (html) => {
-  let inAnchor = 0;
-  return String(html || "").replace(/(<[^>]+>)|([^<]+)/g, (match, tag, text) => {
-    if (tag) {
-      if (/^<a\b/i.test(tag) && !/\/>$/.test(tag)) inAnchor += 1;
-      else if (/^<\/a>/i.test(tag)) inAnchor = Math.max(0, inAnchor - 1);
-      return tag;
-    }
-    return inAnchor ? text : linkPartnerText(text);
-  });
-};
+export const linkPartnerVenues = (html) => mapOutsideAnchors(html, linkPartnerText);
 
 export const categoryLabel = (value) => {
   const text = String(value ?? "").trim();
