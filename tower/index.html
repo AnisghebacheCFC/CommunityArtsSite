@@ -1027,7 +1027,7 @@ window.TOWER_CONFIG=Object.assign({showTestBuild:true,featuredArtworkEndpoint:"h
   const site='https://communityarts.org.uk/';
   const ownOrigin=location.origin;
   const embedded=window.parent!==window;
-  const trustedOrigins=new Set(['https://communityarts.org.uk','https://www.communityarts.org.uk']);
+  const trustedOrigins=new Set(['https://communityarts.org.uk']);
   if(ownOrigin!=='null')trustedOrigins.add(ownOrigin);
   let hostOrigin='';
   try{const origin=new URL(document.referrer).origin;if(trustedOrigins.has(origin))hostOrigin=origin;}catch(_){}
