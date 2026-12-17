@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>An Architecture That Grows | Anis Ghebache</title>
+    <meta name="description" content="Having spent much of the recent development of the Community Arts Tower focusing on the magpies, I have begun reconsidering the relationship between the Towe…" />
+    <meta name="author" content="Anis Ghebache" />
+    <meta name="theme-color" content="#100e0c" />
+    <link rel="canonical" href="https://communityarts.org.uk/anis-ghebache/dev-journal/an-architecture-that-grows/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="An Architecture That Grows | Anis Ghebache" />
+    <meta property="og:description" content="Having spent much of the recent development of the Community Arts Tower focusing on the magpies, I have begun reconsidering the relationship between the Towe…" />
+    <meta property="og:url" content="https://communityarts.org.uk/anis-ghebache/dev-journal/an-architecture-that-grows/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/anis-ghebache/dev-journal/dev-journal.css" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"An Architecture That Grows","description":"Having spent much of the recent development of the Community Arts Tower focusing on the magpies, I have begun reconsidering the relationship between the Towe…","datePublished":"2026-12-14","articleSection":"Creative Technology","inLanguage":"en-GB","url":"https://communityarts.org.uk/anis-ghebache/dev-journal/an-architecture-that-grows/","author":{"@type":"Person","name":"Anis Ghebache","url":"https://communityarts.org.uk/anis-ghebache/dev-journal/"},"publisher":{"@type":"Organization","name":"Community Arts","url":"https://communityarts.org.uk/","logo":{"@type":"ImageObject","url":"https://communityarts.org.uk/favicon-192.png","width":192,"height":192}},"mainEntityOfPage":"https://communityarts.org.uk/anis-ghebache/dev-journal/an-architecture-that-grows/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Community Arts","item":"https://communityarts.org.uk/"},{"@type":"ListItem","position":2,"name":"Anis Ghebache","item":"https://communityarts.org.uk/anis-ghebache/dev-journal/"},{"@type":"ListItem","position":3,"name":"An Architecture That Grows","item":"https://communityarts.org.uk/anis-ghebache/dev-journal/an-architecture-that-grows/"}]}]}
+    </script>
+  </head>
+  <body>
+    <a class="dj-skip" href="#content">Skip to content</a>
+    <header class="dj-bar">
+      <a class="dj-home" href="/">Community Arts</a>
+      <a href="/anis-ghebache/dev-journal/">Journal</a>
+    </header>
+    <main id="content" class="dj-main" tabindex="-1">
+      <div class="dj-reading">
+        <article class="dj-article" data-entry-id="160b88b8-ac93-489d-b07a-4a7ba46fc801">
+          <header class="dj-article-header">
+            <p class="dj-kicker">
+              <span class="dj-category">Creative Technology</span>
+              <span aria-hidden="true">·</span>
+              <time datetime="2026-12-14">14 December 2026</time>
+            </p>
+            <h1>An Architecture That Grows</h1>
+            <p class="dj-byline">By <a rel="author" href="/anis-ghebache/dev-journal/">Anis Ghebache</a></p>
+          </header>
+          <div class="dj-prose"><p><span style="font-family: inherit; font-size: inherit; font-style: inherit; font-variant-ligatures: inherit; font-variant-caps: inherit; font-weight: inherit;">Having spent much of the recent development of the Community Arts Tower focusing on the magpies, I have begun reconsidering the relationship between the Tower itself and its surrounding landscape.</span></p><p>I am currently quite pleased with the appearance of the environment. The proportions of the Tower in relation to the tree and meadow feel particularly appropriate, and the magpies are able to move around the scene without drawing too much attention away from the bricks.</p><p>However, I am beginning to wonder what will happen to the composition as the Tower continues to grow.</p><h3>Developing around a changing structure</h3><p>One of the more interesting technical challenges associated with the Tower is that its dimensions are not necessarily fixed.</p><p>As people contribute towards Community Arts, additional bricks are introduced to the structure.</p><p>This presents a particular challenge when developing the magpies' flight paths, as the environment they occupy is subject to change.</p><p>One issue I encountered was that the magpies could potentially fly through the unoccupied spaces within an incomplete row of bricks.</p><p>Though there may not be a brick occupying a particular position, I wanted the birds to recognise the overall volume of the Tower rather than navigate through the individual gaps within its construction.</p><p>I introduced a mathematical cylindrical collision boundary that extends to the height of the highest occupied row.</p><p>This allows the magpies to recognise an incomplete row as though it were complete.</p><p>The boundary also accounts for some additional clearance around the structure, taking into consideration the space occupied by the magpies when their wings are extended.</p><p>Consequently, the birds can navigate around or above the Tower without requiring the addition of visible collision geometry.</p><p>The recorded implementation reported successful results across 112 simulated flight-path collision tests, though this does not necessarily account for every circumstance that might arise as the Tower continues to grow.</p><h3>The visual implications of growth</h3><p>The technical implications of the Tower's growth are relatively straightforward in comparison to some of the aesthetic considerations I am beginning to have.</p><p>I particularly like how the Tower looks at its current height.</p><p>The structure is prominent enough to remain the primary focus of the environment, whilst the tree and surrounding landscape retain a considerable amount of visual significance.</p><p>The magpies also contribute towards establishing a sense of scale.</p><p>Previously, I had considered whether the magpies might draw too much attention away from the bricks. However, given the size of the bricks and the prominence of the Tower, this is no longer something I am particularly concerned about.</p><p>If anything, I am more concerned about the Tower itself eventually drawing too much attention away from the surrounding landscape.</p><p>Should the structure become considerably taller, I suspect it could quite easily overwhelm the rest of the composition.</p><p>Lynch's (1960) discussion of landmarks in <em>The Image of the City</em> provides an interesting perspective on the relationship between a prominent structure and its surroundings. Though the Tower is not part of an actual urban environment, its prominence and recognisability contribute towards how the visitor understands the space.</p><p>The difficulty is that the growth of the Tower is also one of its most important conceptual characteristics. Its construction is informed by the contributions of other people, and the introduction of additional bricks provides a visible representation of this.</p><p>Restricting its growth could therefore have implications beyond the appearance of the environment.</p><p>I am interested in how I might accommodate an increasing number of contributions without compromising the landscape I have spent so much time developing.</p><p>Would the continued growth of the Tower eventually necessitate a change in the surrounding environment? Or could the structure itself accommodate additional contributions without increasing its height indefinitely?</p><p>I have yet to arrive at a conclusion.</p><p>For the time being, I am quite pleased with the current composition and would be reluctant to make any substantial changes to it.</p><p>However, I think this is something worth considering before the number of contributions reaches a point where the appearance of the environment becomes considerably different from what I had originally intended.</p></div>
+          <div id="entry-media" class="entry-media"></div>
+          <nav class="dj-links" aria-label="Related reading">
+          <h2>Related reading</h2>
+          <ul>
+            <li><a href="/anis-ghebache/dev-journal/what-happens-when-you-touch-a-brick/">What Happens When You Touch a Brick?</a></li>
+            <li><a href="/anis-ghebache/dev-journal/user-interface-reflections/">User Interface Reflections</a></li>
+          </ul>
+        </nav>
+          <nav class="dj-pager" aria-label="More journal entries">
+          <a class="is-prev" href="/anis-ghebache/dev-journal/artificial-intelligence-and-artistic-judgement/"><span>Earlier</span>Artificial Intelligence and Artistic Judgement</a>
+          
+        </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="dj-footer">
+      <p><a href="/">Community Arts</a> · Elephant &amp; Castle, Southwark</p>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="/js/config.js"></script>
+    <script src="/js/client.js"></script>
+    <script src="/js/entry-media.js"></script>
+  </body>
+</html>

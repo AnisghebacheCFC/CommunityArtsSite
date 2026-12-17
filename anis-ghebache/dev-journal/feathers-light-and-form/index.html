@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feathers, Light and Form | Anis Ghebache</title>
+    <meta name="description" content="One of the things I particularly enjoy about the magpies is how much their black and blue plumage contrasts with the rest of the environment. Despite occupyi…" />
+    <meta name="author" content="Anis Ghebache" />
+    <meta name="theme-color" content="#100e0c" />
+    <link rel="canonical" href="https://communityarts.org.uk/anis-ghebache/dev-journal/feathers-light-and-form/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Feathers, Light and Form | Anis Ghebache" />
+    <meta property="og:description" content="One of the things I particularly enjoy about the magpies is how much their black and blue plumage contrasts with the rest of the environment. Despite occupyi…" />
+    <meta property="og:url" content="https://communityarts.org.uk/anis-ghebache/dev-journal/feathers-light-and-form/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/anis-ghebache/dev-journal/dev-journal.css" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Feathers, Light and Form","description":"One of the things I particularly enjoy about the magpies is how much their black and blue plumage contrasts with the rest of the environment. Despite occupyi…","datePublished":"2026-12-09","articleSection":"Creative Technology","inLanguage":"en-GB","url":"https://communityarts.org.uk/anis-ghebache/dev-journal/feathers-light-and-form/","author":{"@type":"Person","name":"Anis Ghebache","url":"https://communityarts.org.uk/anis-ghebache/dev-journal/"},"publisher":{"@type":"Organization","name":"Community Arts","url":"https://communityarts.org.uk/","logo":{"@type":"ImageObject","url":"https://communityarts.org.uk/favicon-192.png","width":192,"height":192}},"mainEntityOfPage":"https://communityarts.org.uk/anis-ghebache/dev-journal/feathers-light-and-form/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Community Arts","item":"https://communityarts.org.uk/"},{"@type":"ListItem","position":2,"name":"Anis Ghebache","item":"https://communityarts.org.uk/anis-ghebache/dev-journal/"},{"@type":"ListItem","position":3,"name":"Feathers, Light and Form","item":"https://communityarts.org.uk/anis-ghebache/dev-journal/feathers-light-and-form/"}]}]}
+    </script>
+  </head>
+  <body>
+    <a class="dj-skip" href="#content">Skip to content</a>
+    <header class="dj-bar">
+      <a class="dj-home" href="/">Community Arts</a>
+      <a href="/anis-ghebache/dev-journal/">Journal</a>
+    </header>
+    <main id="content" class="dj-main" tabindex="-1">
+      <div class="dj-reading">
+        <article class="dj-article" data-entry-id="0e69e535-23d8-488f-96a1-7ea9c312fd09">
+          <header class="dj-article-header">
+            <p class="dj-kicker">
+              <span class="dj-category">Creative Technology</span>
+              <span aria-hidden="true">·</span>
+              <time datetime="2026-12-09">9 December 2026</time>
+            </p>
+            <h1>Feathers, Light and Form</h1>
+            <p class="dj-byline">By <a rel="author" href="/anis-ghebache/dev-journal/">Anis Ghebache</a></p>
+          </header>
+          <div class="dj-prose"><p><span style="font-family: inherit; font-size: inherit; font-style: inherit; font-variant-ligatures: inherit; font-variant-caps: inherit; font-weight: inherit;">One of the things I particularly enjoy about the magpies is how much their black and blue plumage contrasts with the rest of the environment. Despite occupying a relatively small portion of the screen, they are immediately noticeable and, in some ways, I feel their presence introduces a greater sense of balance to the piece.</span></p><p>They are also the only objects within the environment that move quite so erratically, which makes them particularly useful in leading the viewer's eye.</p><p>However, much of my initial experimentation with their appearance was simply concerned with making the magpies themselves look right.</p><h3>Experimenting with environmental lighting</h3><p>Initially, I wanted the magpies to interact directly with the lighting within the environment, much in the same way as the bricks.</p><p>When observing a magpie at approximately a 45-degree angle, I found the result particularly appealing. The lighting produced a crisp outline and the orientation of the body allowed for what I considered to be its most authentic silhouette.</p><p>However, when the magpie turned towards or away from the camera, the result was considerably less appealing.</p><p>Due to the orientation of the geometry relative to the camera and light source, larger areas of the bird could become illuminated or shaded. Consequently, I would lose much of the relatively thin rim of light that had made the three-quarter view so effective.</p><p>Though this was a more accurate representation of how light interacts with a three-dimensional object, I found the change in appearance quite jarring.</p><p>The 45-degree angle had essentially established a visual standard for the magpie. Whenever it deviated from this standard, I felt there was a degree of visual dissonance.</p><p>Was it worth maintaining a more physically accurate lighting system if the result was less appealing to observe?</p><p>I didn't particularly think so.</p><h3>Developing a more controlled rim light</h3><p>I opted for a more controlled approach to rim lighting, experimenting with material and texture-based techniques that would allow me to maintain a relatively crisp outline regardless of the orientation of the magpie.</p><p>I also experimented with the roughness of the feathers. Some of the earlier implementations were considerably too glossy for my liking. Though magpies have quite beautiful iridescent plumage, the extent to which the feathers were reflecting light was not particularly appealing within the scene.</p><p>I preferred the appearance of a subtle golden rim light to the more pronounced white illumination I had previously experimented with.</p><p>However, the construction of the model introduced another problem.</p><p>The feathers within the tail were being illuminated individually, giving the impression that each feather was being backlit independently of those surrounding it.</p><p>This made very little sense given how the feathers are layered. Much of the geometry being illuminated should ordinarily be obscured by neighbouring feathers.</p><p>I encountered a similar issue when experimenting with Fresnel-based lighting. Though the effect could look particularly convincing whilst the bird was stationary, it would occasionally illuminate large portions of the wings when they were extended.</p><p>Having spent time refining the articulation of the wings, I was somewhat reluctant to compromise their appearance with an overly pronounced lighting effect.</p><p>I continued experimenting with the contour until I achieved a subtler golden outline, approximately one pixel in thickness and biased towards the upper-right of the screen. The recorded implementation used an opacity of approximately 42%.</p><p>This allowed me to retain the existing skeletal mesh without introducing a full-screen rendering effect, though it required an additional contour draw call for each magpie.</p><h3>Leading the eye</h3><p>Having observed the magpies within the environment for some time, I began appreciating how effectively their appearance and movement could direct attention towards different areas of the scene.</p><p>They appear almost immediately and their contrasting colours make them relatively easy to follow as they travel between the Tower, tree and meadow.</p><p>Abrams and Christ (2003) investigated the extent to which the onset of movement captures our attention. Though their research does not concern the continuous observation of animated animals, I find it relevant to the way a stationary magpie suddenly taking flight might draw the viewer's attention towards another area of the environment.</p><p>Lasseter's (1987) discussion of traditional animation principles in relation to computer animation also provides an interesting perspective on staging and the importance of communicating an action clearly.</p><p>Given the size of the magpies relative to the rest of the environment, much of their behaviour needs to be communicated through relatively small changes in posture and silhouette.</p><p>I would rather achieve this through their existing appearance than exaggerate their size or introduce additional interface elements to draw attention towards them.</p><p>Interestingly, my initial decision to introduce a more controlled rim light was not particularly informed by these compositional considerations. I simply preferred the way the magpie looked.</p><p>Having observed the result within the wider environment, however, I have come to appreciate how much the appearance of the birds contributes towards the composition.</p><p>Though the resulting lighting system is less physically accurate than my initial approach, I feel it is considerably more effective in preserving the qualities of the magpie that I found appealing in the first place.</p></div>
+          <div id="entry-media" class="entry-media"></div>
+          <nav class="dj-links" aria-label="Related reading">
+          <h2>Related reading</h2>
+          <ul>
+            <li><a href="/anis-ghebache/dev-journal/what-happens-when-you-touch-a-brick/">What Happens When You Touch a Brick?</a></li>
+            <li><a href="/anis-ghebache/dev-journal/user-interface-reflections/">User Interface Reflections</a></li>
+          </ul>
+        </nav>
+          <nav class="dj-pager" aria-label="More journal entries">
+          <a class="is-prev" href="/anis-ghebache/dev-journal/breathing-life-into-the-tower/"><span>Earlier</span>Breathing Life into the Tower</a>
+          <a class="is-next" href="/anis-ghebache/dev-journal/teaching-a-bird-to-fly/"><span>Later</span>Teaching a Bird to Fly</a>
+        </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="dj-footer">
+      <p><a href="/">Community Arts</a> · Elephant &amp; Castle, Southwark</p>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="/js/config.js"></script>
+    <script src="/js/client.js"></script>
+    <script src="/js/entry-media.js"></script>
+  </body>
+</html>
