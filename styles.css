@@ -168,13 +168,31 @@ body {
   text-underline-offset: 0.14em;
 }
 
-.pitch-brand {
+.pitch-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
   margin: 0 0 0.35rem;
+}
+
+.pitch-brand {
+  margin: 0;
   color: #1e3446;
   font-family: Nunito, Outfit, system-ui, sans-serif;
   font-size: 0.95rem;
   font-weight: 600;
   letter-spacing: 0.04em;
+}
+
+.pitch-dateline {
+  margin: 0;
+  color: rgba(30, 52, 70, 0.62);
+  font-family: Nunito, Outfit, system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .theme-journalism .pitch-page h1 {
@@ -196,10 +214,17 @@ body {
 
 .pitch-brief {
   max-width: 62ch;
-  margin: 0 0 1.25rem;
+  margin: 0;
   color: var(--muted);
   font-size: 0.95rem;
   line-height: 1.5;
+}
+
+.pitch-rule {
+  height: 5px;
+  margin: 1.5rem 0 2rem;
+  border-top: 2px solid #1e3446;
+  border-bottom: 1px solid rgba(30, 52, 70, 0.25);
 }
 
 .theme-journalism .pitch-form {
@@ -213,9 +238,34 @@ body {
   gap: 1rem;
 }
 
+.theme-journalism .pitch-form .pitch-meta input {
+  padding: 0.45rem 0 0.5rem;
+  border: none;
+  border-bottom: 1.5px solid rgba(30, 52, 70, 0.35);
+  border-radius: 0;
+  background: transparent;
+}
+
+.theme-journalism .pitch-form .pitch-meta input:focus,
+.theme-journalism .pitch-form .pitch-meta input:focus-visible {
+  border-bottom-color: #1e3446;
+  outline: none;
+}
+
 .theme-journalism .pitch-form textarea {
   min-height: 9.5rem;
+  padding: 0.9rem 1rem 0.95rem 1.05rem;
+  border: none;
+  border-left: 2px solid rgba(30, 52, 70, 0.25);
+  border-radius: 0;
+  background: rgba(38, 65, 85, 0.035);
   resize: vertical;
+}
+
+.theme-journalism .pitch-form textarea:focus,
+.theme-journalism .pitch-form textarea:focus-visible {
+  border-left-color: #1e3446;
+  outline: none;
 }
 
 .pitch-note {
@@ -235,17 +285,14 @@ body {
   display: none;
 }
 
-.theme-journalism .pitch-form input:focus-visible,
-.theme-journalism .pitch-form textarea:focus-visible,
 .theme-journalism .pitch-form button[type="submit"]:focus-visible {
   outline: 2px solid #264155;
   outline-offset: 2px;
 }
 
-.theme-journalism .pitch-form input,
-.theme-journalism .pitch-form textarea {
-  border-color: rgba(38, 65, 85, 0.22);
-  background: #f7f4ee;
+.theme-journalism .pitch-form input.hp {
+  border: none;
+  background: transparent;
 }
 
 @media (min-width: 768px) {
