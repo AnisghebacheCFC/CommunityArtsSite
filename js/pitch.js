@@ -1,7 +1,25 @@
 (() => {
   const form = document.getElementById("pitch-form");
   const statusEl = document.getElementById("pitch-status");
-  if (!form || !statusEl) return;
+  const bodyField = document.getElementById("pitch-body");
+  const countEl = document.getElementById("pitch-count");
+  const sendButton = document.getElementById("pitch-send");
+  if (!form || !statusEl || !bodyField || !countEl || !sendButton) return;
+
+  const wordCount = (value) => {
+    const words = String(value || "").trim().match(/\S+/g);
+    return words ? words.length : 0;
+  };
+
+  const updateCount = () => {
+    const count = wordCount(bodyField.value);
+    const show = count > 150;
+    countEl.hidden = !show;
+    countEl.textContent = show ? `${count} words` : "";
+  };
+
+  bodyField.addEventListener("input", updateCount);
+  updateCount();
 
   const payloadFrom = (data) => ({
     name: String(data.get("name") || "").trim(),
@@ -26,6 +44,14 @@
     if (error) throw error;
   };
 
+  const addJournalLink = () => {
+    statusEl.append(" ");
+    const back = document.createElement("a");
+    back.href = "/#journal";
+    back.textContent = "Read recent dispatches";
+    statusEl.append(back, ".");
+  };
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const data = new FormData(form);
@@ -40,12 +66,16 @@
       return;
     }
 
+    sendButton.disabled = true;
     statusEl.textContent = "Sending…";
     try {
       if (!window.CAClient?.configured?.()) throw new Error("Pitch storage is not connected.");
       await storePitch(entry);
       form.reset();
-      statusEl.textContent = "Received. We will read it and reply by email.";
+      updateCount();
+      statusEl.replaceChildren();
+      statusEl.append("Saved to the desk queue. We will read it and reply by email.");
+      addJournalLink();
     } catch {
       const fullBody = mailBody(entry);
       let href = mailtoFor(entry, fullBody);
@@ -61,16 +91,19 @@
         fallback.hidden = true;
       }
       statusEl.replaceChildren();
-      statusEl.append("The pitch store is not available just now, so an email draft has been opened. Send that email to complete the submission. ");
+      statusEl.append("Opened as a draft email. Send that email to complete the submission. ");
       const retry = document.createElement("a");
       retry.href = href;
       retry.textContent = "Open the email draft again";
       statusEl.append(retry, ".");
+      addJournalLink();
       const link = document.createElement("a");
       link.href = href;
       document.body.appendChild(link);
       link.click();
       link.remove();
+    } finally {
+      sendButton.disabled = false;
     }
   });
 })();

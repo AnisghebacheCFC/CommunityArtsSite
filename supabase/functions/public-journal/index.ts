@@ -27,6 +27,8 @@ const presentApproved = async (
     image_urls: imageUrls,
     video_urls: videoUrls,
     featured_path: imageUrls[0] || null,
+    author_name: entry.author_name || null,
+    author_role: entry.author_role || null,
     reaction_emojis: reactionSet(entry.reaction_emojis),
   };
 };
@@ -36,6 +38,23 @@ const ENTRY_COLUMNS =
 const LIST_COLUMNS =
   "id, title, entry_date, excerpt, image_paths, video_paths, video_embeds, journal, dev_category, status";
 
+const selectWithFallback = async (
+  supabase: ReturnType<typeof createClient>,
+  columns: string,
+  apply: (selection: string) => PromiseLike<{ data: unknown; error: unknown }>,
+) => {
+  const attempts = [
+    `${columns}, reaction_emojis, author_name, author_role`,
+    `${columns}, reaction_emojis`,
+    columns,
+  ];
+  let last = { data: null as unknown, error: null as unknown };
+  for (const selection of attempts) {
+    last = await apply(selection);
+    if (!last.error) return last;
+  }
+  return last;
+};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -54,40 +73,28 @@ Deno.serve(async (req) => {
 
   if (action === "get") {
     if (!id) return json(400, { error: "Missing entry id." });
-    let { data, error } = await supabase
-      .from("journal_entries")
-      .select(`${ENTRY_COLUMNS}, reaction_emojis`)
-      .eq("id", id)
-      .eq("status", "approved")
-      .maybeSingle();
-    if (error) {
-      ({ data, error } = await supabase
+    const { data, error } = await selectWithFallback(supabase, ENTRY_COLUMNS, (selection) =>
+      supabase
         .from("journal_entries")
-        .select(ENTRY_COLUMNS)
+        .select(selection)
         .eq("id", id)
         .eq("status", "approved")
-        .maybeSingle());
-    }
+        .maybeSingle(),
+    );
     if (error) return json(500, { error: "Could not load the entry." });
     if (!data) return json(404, { error: "This entry is not published." });
-    return json(200, { entry: await presentApproved(supabase, data) });
+    return json(200, { entry: await presentApproved(supabase, data as Record<string, unknown>) });
   }
 
-  let { data, error } = await supabase
-    .from("journal_entries")
-    .select(`${LIST_COLUMNS}, reaction_emojis`)
-    .eq("status", "approved")
-    .eq("journal", journal)
-    .order("entry_date", { ascending: false });
-  if (error) {
-    ({ data, error } = await supabase
+  const { data, error } = await selectWithFallback(supabase, LIST_COLUMNS, (selection) =>
+    supabase
       .from("journal_entries")
-      .select(LIST_COLUMNS)
+      .select(selection)
       .eq("status", "approved")
       .eq("journal", journal)
-      .order("entry_date", { ascending: false }));
-  }
+      .order("entry_date", { ascending: false }),
+  );
   if (error) return json(500, { error: "Could not load the journal." });
-  const entries = await Promise.all((data || []).map((entry) => presentApproved(supabase, entry)));
+  const entries = await Promise.all(((data as Record<string, unknown>[]) || []).map((entry) => presentApproved(supabase, entry)));
   return json(200, { entries });
 });

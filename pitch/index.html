@@ -9,12 +9,12 @@
     <link rel="apple-touch-icon" href="/favicon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pitch a story | Community Journalism</title>
-    <meta name="description" content="Pitch a story or send a draft to Community Journalism, an open reporting initiative for students, emerging writers, and photographers in Elephant and Castle and London." />
+    <meta name="description" content="Pitch a story or send a draft to Community Journalism, a local reporting desk for students and emerging writers covering London gardens, halls, and civic spaces." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:site_name" content="Community Arts" />
     <meta property="og:title" content="Pitch a story | Community Journalism" />
-    <meta property="og:description" content="Pitch a story or send a draft to Community Journalism, an open reporting initiative for students, emerging writers, and photographers in Elephant and Castle and London." />
+    <meta property="og:description" content="Pitch a story or send a draft to Community Journalism, a local reporting desk for students and emerging writers covering London gardens, halls, and civic spaces." />
     <meta property="og:url" content="https://communityarts.org.uk/pitch/" />
     <meta property="og:image" content="https://communityarts.org.uk/images/leaf-mark.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,6 +37,8 @@
       <p class="pitch-back"><a href="/#journal">← Back to Community Journal</a></p>
       <p class="pitch-brand">Community Journalism</p>
       <h1>Pitch a story</h1>
+      <p class="pitch-lead">A local reporting desk for students and emerging writers. Bring us sharp observation, verified voices, and stories from London’s gardens, halls, and civic spaces—edited with care and published under your byline.</p>
+      <p class="pitch-brief">Angles &amp; pitches, short field dispatches, or drafts in progress—edited for accuracy, fairness, and voice. Note if you have photos to attach once we reply.</p>
 
       <form class="form pitch-form" id="pitch-form" novalidate>
         <div class="pitch-meta">
@@ -51,11 +53,12 @@
         </div>
         <label>
           Your pitch or draft
-          <textarea name="body" rows="7" placeholder="Share a quick idea in a few sentences, or paste a draft you’ve already written."></textarea>
+          <textarea name="body" id="pitch-body" rows="7" placeholder="The angle, the place or people involved, and when you're available to visit—or paste a draft in progress."></textarea>
+          <span class="pitch-count" id="pitch-count" hidden></span>
         </label>
-        <p class="pitch-note">Please get permission before naming residents or using identifiable photos.</p>
+        <p class="pitch-note">Confirm consent before naming residents or using identifiable images.</p>
         <input class="hp" name="company" tabindex="-1" autocomplete="off" />
-        <button type="submit">Send</button>
+        <button type="submit" id="pitch-send">Send</button>
       </form>
       <p class="status" id="pitch-status" role="status"></p>
       <div class="pitch-fallback" id="pitch-fallback" hidden>

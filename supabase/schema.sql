@@ -15,6 +15,8 @@ create table if not exists public.journal_entries (
   video_urls text[] not null default '{}',
   featured_path text,
   journal text not null default 'community',
+  author_name text,
+  author_role text,
   reaction_emojis text[] not null default '{love,inspired,growth,together}',
   dev_category text,
   created_at timestamptz not null default now(),
