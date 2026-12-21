@@ -11,6 +11,18 @@
       "'": "&#39;",
     })[char]);
 
+  const bylineText = (entry) => {
+    const name = String(entry?.author_name ?? "").trim();
+    const role = String(entry?.author_role ?? "").trim();
+    if (name && role) return `${name} · ${role}`;
+    return name || role;
+  };
+
+  const reactionSet = (entry) => {
+    const names = window.CAReactions?.allocated?.(entry?.reaction_emojis) || [];
+    return names.join(" ");
+  };
+
   const tidyExcerpt = (value) => {
     let text = String(value ?? "")
       .replace(/\s+/g, " ")
@@ -31,7 +43,7 @@
   const enhance = () => {
     root.querySelectorAll(".journal-card").forEach((card) => {
       card.querySelector(".journal-tag")?.remove();
-      const paragraph = card.querySelector("p");
+      const paragraph = [...card.querySelectorAll("p")].find((node) => !node.classList.contains("journal-byline"));
       if (paragraph) paragraph.textContent = tidyExcerpt(paragraph.textContent);
       const heading = card.querySelector("h3");
       const stray = [...card.querySelectorAll("a")].find((link) => !heading?.contains(link));
@@ -77,10 +89,13 @@
             ? `<img src="${escapeHtml(entry.featured_path)}" alt="${title || "Journal photograph"}" loading="lazy" decoding="async" />`
             : "";
           const href = await window.CAJournalUrl(entry.id, `entry.html?id=${encodeURIComponent(entry.id)}`);
-          return `<article class="journal-card" data-entry-id="${escapeHtml(entry.id)}">
+          const byline = bylineText(entry);
+          const reactions = reactionSet(entry);
+          return `<article class="journal-card" data-entry-id="${escapeHtml(entry.id)}"${reactions ? ` data-reaction-set="${escapeHtml(reactions)}"` : ""}>
         ${image}
         <time datetime="${escapeHtml(entry.entry_date)}">${window.CAClient.formatDate(entry.entry_date)}</time>
         <h3><a href="${escapeHtml(href)}">${title}</a></h3>
+        ${byline ? `<p class="journal-byline">${escapeHtml(byline)}</p>` : ""}
         <p>${escapeHtml(tidyExcerpt(entry.excerpt || ""))}</p>
         <div class="reactions" data-reactions></div>
       </article>`;
@@ -107,6 +122,12 @@
     const maxScroll = () => Math.max(0, scroller.scrollHeight - scroller.clientHeight);
     const intended = () => (glideFrame ? target : scroller.scrollTop);
 
+    const cancelGlide = () => {
+      if (glideFrame) cancelAnimationFrame(glideFrame);
+      glideFrame = 0;
+      target = scroller.scrollTop;
+    };
+
     const glideTo = (next) => {
       target = Math.min(maxScroll(), Math.max(0, next));
       if (reducedMotion.matches) {
@@ -131,10 +152,42 @@
       glideFrame = requestAnimationFrame(step);
     };
 
+    const rail = document.querySelector(".journal-rail");
+    const thumb = rail?.querySelector(".journal-rail-thumb");
+    let railFrame = 0;
+
+    const syncRail = () => {
+      if (!rail || !thumb) return;
+      const overflow = scroller.scrollHeight - scroller.clientHeight;
+      if (overflow <= 1) {
+        rail.hidden = true;
+        return;
+      }
+      rail.hidden = false;
+      const track = rail.clientHeight;
+      const thumbHeight = Math.max(28, Math.round((scroller.clientHeight / scroller.scrollHeight) * track));
+      const travel = Math.max(0, track - thumbHeight);
+      const top = travel * (scroller.scrollTop / overflow);
+      thumb.style.height = `${thumbHeight}px`;
+      thumb.style.transform = `translateY(${top}px)`;
+      rail.setAttribute("aria-valuenow", String(Math.round((scroller.scrollTop / overflow) * 100)));
+    };
+
+    const queueRail = () => {
+      if (railFrame) return;
+      railFrame = requestAnimationFrame(() => {
+        railFrame = 0;
+        syncRail();
+      });
+    };
+
     fitJournal = () => {
       const cards = [...scroller.querySelectorAll(".journal-card")].filter((card) => !card.hidden);
       const latest = cards[0];
-      if (!latest) return;
+      if (!latest) {
+        syncRail();
+        return;
+      }
       const following = cards[1];
       const box = getComputedStyle(scroller);
       const list = scroller.querySelector(".journal-list");
@@ -146,7 +199,42 @@
       const height = Math.ceil(padding + margin + latest.offsetHeight + (following ? gap : 0) + peek);
       scroller.style.height = `${height}px`;
       scroller.style.maxHeight = `${height}px`;
+      syncRail();
     };
+
+    scroller.addEventListener("scroll", queueRail, { passive: true });
+    window.addEventListener("resize", queueRail);
+
+    if (rail && thumb) {
+      let dragOffset = 0;
+      const scrollFromThumb = (clientY) => {
+        const box = rail.getBoundingClientRect();
+        const travel = Math.max(1, box.height - thumb.offsetHeight);
+        const top = Math.min(travel, Math.max(0, clientY - box.top - dragOffset));
+        scroller.scrollTop = (top / travel) * maxScroll();
+        target = scroller.scrollTop;
+      };
+      rail.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        cancelGlide();
+        rail.classList.add("is-dragging");
+        rail.setPointerCapture(event.pointerId);
+        if (event.target === thumb) {
+          dragOffset = event.clientY - thumb.getBoundingClientRect().top;
+        } else {
+          dragOffset = thumb.offsetHeight / 2;
+          scrollFromThumb(event.clientY);
+        }
+        event.preventDefault();
+      });
+      rail.addEventListener("pointermove", (event) => {
+        if (!rail.classList.contains("is-dragging")) return;
+        scrollFromThumb(event.clientY);
+      });
+      const stopDrag = () => rail.classList.remove("is-dragging");
+      rail.addEventListener("pointerup", stopDrag);
+      rail.addEventListener("pointercancel", stopDrag);
+    }
 
     const watched = new ResizeObserver(() => fitJournal());
     const watchCards = () => {
@@ -178,7 +266,11 @@
       (event) => {
         const delta = wheelPixels(event);
         if (!delta || event.ctrlKey) return;
-        const over = event.target instanceof Element && Boolean(event.target.closest(".journal-scroll"));
+        if (rail?.classList.contains("is-dragging")) {
+          event.preventDefault();
+          return;
+        }
+        const over = event.target instanceof Element && Boolean(event.target.closest(".journal-scroll, .journal-rail"));
         if (delta > 0) {
           if (!pageAtBottom()) {
             if (!over) return;

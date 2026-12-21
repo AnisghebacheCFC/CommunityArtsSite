@@ -129,6 +129,14 @@ const articleImage = (entry) => {
   return "";
 };
 
+const reactionSet = (entry) => {
+  const allow = ["love", "applaud", "inspired", "growth", "together"];
+  const fallback = ["love", "inspired", "growth", "together"];
+  const raw = Array.isArray(entry.reaction_emojis) ? entry.reaction_emojis : [];
+  const names = allow.filter((name) => raw.map((item) => String(item).trim().toLowerCase()).includes(name));
+  return (names.length ? names : fallback).join(" ");
+};
+
 const communityPage = (entry, url, contextHtml = "") => `<!DOCTYPE html>
 <html lang="en-GB">
   <head>
@@ -157,7 +165,9 @@ const communityPage = (entry, url, contextHtml = "") => `<!DOCTYPE html>
         inLanguage: "en-GB",
         url,
         ...(articleImage(entry) ? { image: articleImage(entry) } : {}),
-        author: { "@type": "Organization", name: "Community Arts", url: `${site}/` },
+        author: entry.author_name
+          ? { "@type": "Person", name: String(entry.author_name).trim() }
+          : { "@type": "Organization", name: "Community Arts", url: `${site}/` },
         publisher,
         mainEntityOfPage: url,
       }, [
@@ -170,9 +180,10 @@ const communityPage = (entry, url, contextHtml = "") => `<!DOCTYPE html>
   <body>
     <main class="page">
       <p class="eyebrow"><a href="/#journal">Community Journal</a></p>
-      <article id="entry" data-entry-id="${escapeHtml(entry.id)}">
+      <article id="entry" data-entry-id="${escapeHtml(entry.id)}" data-reaction-set="${escapeHtml(reactionSet(entry))}">
         <time datetime="${escapeHtml(String(entry.entry_date).slice(0, 10))}">${escapeHtml(formatDate(entry.entry_date))}</time>
         <h1>${escapeHtml(entry.title)}</h1>
+        ${bylineHtml(entry)}
         <div class="prose">${cleanBody(entry.body_html)}</div>
         <div id="entry-media" class="entry-media"></div>
         <div class="reactions" data-reactions></div>
@@ -289,9 +300,22 @@ const tidyExcerpt = (value) => {
   return text;
 };
 
-const communityCard = (entry, href) => `<article class="journal-card" data-entry-id="${escapeHtml(entry.id)}">
+const bylineText = (entry) => {
+  const name = String(entry.author_name || "").trim();
+  const role = String(entry.author_role || "").trim();
+  if (name && role) return `${name} · ${role}`;
+  return name || role;
+};
+
+const bylineHtml = (entry) => {
+  const text = bylineText(entry);
+  return text ? `<p class="entry-byline">${escapeHtml(text)}</p>` : "";
+};
+
+const communityCard = (entry, href) => `<article class="journal-card" data-entry-id="${escapeHtml(entry.id)}" data-reaction-set="${escapeHtml(reactionSet(entry))}">
         <time datetime="${escapeHtml(String(entry.entry_date).slice(0, 10))}">${escapeHtml(formatDate(entry.entry_date))}</time>
         <h3><a href="${href}">${escapeHtml(entry.title)}</a></h3>
+        ${bylineText(entry) ? `<p class="journal-byline">${escapeHtml(bylineText(entry))}</p>` : ""}
         <p>${escapeHtml(tidyExcerpt(entry.excerpt || ""))}</p>
         <div class="reactions" data-reactions></div>
       </article>`;

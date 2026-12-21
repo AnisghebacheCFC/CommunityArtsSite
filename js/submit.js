@@ -12,12 +12,28 @@ document.querySelectorAll(".toolbar [data-cmd]").forEach((button) => {
 
 const categoryField = document.getElementById("dev-category-field");
 const categorySelect = form.querySelector('select[name="dev_category"]');
-const journalChoice = window.CAJournalChoice.bind({
-  form,
-  field: categoryField,
-  select: categorySelect,
+const journalChoice = categoryField && categorySelect && window.CAJournalChoice
+  ? window.CAJournalChoice.bind({
+      form,
+      field: categoryField,
+      select: categorySelect,
+    })
+  : null;
+journalChoice?.sync();
+
+const reactionField = document.getElementById("reaction-allocate") || form.querySelector("[data-reaction-allocate]");
+const syncReactions = () => {
+  if (!reactionField) return;
+  const journal = form.querySelector('input[name="journal"]:checked')?.value
+    || form.querySelector('input[name="journal"]')?.value
+    || "community";
+  reactionField.hidden = journal !== "community";
+};
+form.querySelectorAll('input[name="journal"]').forEach((input) => {
+  input.addEventListener("change", syncReactions);
 });
-journalChoice.sync();
+syncReactions();
+window.CAReactions?.bindAllocate(reactionField);
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -31,6 +47,13 @@ form.addEventListener("submit", async (event) => {
   if (!data.get("body_html") || data.get("body_html") === "<br>") {
     statusEl.textContent = "Please add some writing before submitting.";
     return;
+  }
+
+  const journal = String(data.get("journal") || "community");
+  data.delete("reaction_emojis");
+  if (journal === "community") {
+    const chosen = window.CAReactions?.readAllocate(form) || ["love", "inspired", "growth", "together"];
+    chosen.forEach((name) => data.append("reaction_emojis", name));
   }
 
   statusEl.textContent = "Sending for review…";
@@ -47,7 +70,9 @@ form.addEventListener("submit", async (event) => {
     if (!response.ok) throw new Error(result.error || "Submission failed.");
     form.reset();
     bodyEl.innerHTML = "";
-    journalChoice.sync();
+    journalChoice?.sync();
+    window.CAReactions?.writeAllocate(form, window.CAReactions.defaults);
+    syncReactions();
     statusEl.textContent = "Received. It will stay private until it is approved.";
   } catch (error) {
     statusEl.textContent = error.message;

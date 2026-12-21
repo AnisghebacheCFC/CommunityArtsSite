@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
-import { journalFields, journalLabel } from "../_shared/journal.ts";
+import { journalFields, journalLabel, reactionSet } from "../_shared/journal.ts";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const VIDEO_TYPES = ["video/mp4", "video/webm"];
@@ -121,7 +121,7 @@ Deno.serve(async (req) => {
     return json(500, { error: "Could not store attachments." });
   }
 
-  const { error: insertError } = await supabase.from("journal_entries").insert({
+  const row = {
     id,
     title,
     entry_date: entryDate,
@@ -134,7 +134,14 @@ Deno.serve(async (req) => {
     video_embeds: embeds,
     journal: placement.journal,
     dev_category: placement.dev_category,
-  });
+  };
+  const allocated = placement.journal === "community" ? reactionSet(form.getAll("reaction_emojis")) : null;
+  let { error: insertError } = await supabase.from("journal_entries").insert(
+    allocated ? { ...row, reaction_emojis: allocated } : row,
+  );
+  if (insertError && allocated) {
+    ({ error: insertError } = await supabase.from("journal_entries").insert(row));
+  }
   if (insertError) return json(500, { error: "Could not save the entry." });
   await supabase.from("submission_log").insert({ ip });
 

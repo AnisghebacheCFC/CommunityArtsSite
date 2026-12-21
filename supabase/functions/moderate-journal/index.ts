@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { signMedia } from "../_shared/media.ts";
-import { journalFields, journalLabel } from "../_shared/journal.ts";
+import { journalFields, journalLabel, reactionSet } from "../_shared/journal.ts";
 
 const ADMIN_EMAIL = "anis@communityarts.org.uk";
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -293,10 +293,37 @@ Deno.serve(async (req) => {
         image_urls: [],
         video_urls: [],
         featured_path: imagePaths[0] || null,
+        ...(placement.journal === "community" && form.has("reaction_emojis")
+          ? { reaction_emojis: reactionSet(form.getAll("reaction_emojis")) }
+          : {}),
       })
       .eq("id", id)
       .select("*")
       .single();
+    if (updateError && placement.journal === "community" && form.has("reaction_emojis")) {
+      const retry = await supabase
+        .from("journal_entries")
+        .update({
+          title,
+          entry_date: entryDate,
+          body_html: bodyHtml,
+          excerpt,
+          journal: placement.journal,
+          dev_category: placement.dev_category,
+          image_paths: imagePaths,
+          video_paths: videoPaths,
+          video_embeds: embeds,
+          image_urls: [],
+          video_urls: [],
+          featured_path: imagePaths[0] || null,
+        })
+        .eq("id", id)
+        .select("*")
+        .single();
+      if (retry.error) return json(500, { error: "Could not save the entry." });
+      if (entry.status === "approved") await requestPublish();
+      return json(200, { message: "Saved. The public journal will update for approved entries.", entry: await present(supabase, retry.data) });
+    }
     if (updateError) return json(500, { error: "Could not save the entry." });
     if (entry.status === "approved") await requestPublish();
     return json(200, { message: "Saved. The public journal will update for approved entries.", entry: await present(supabase, updated) });

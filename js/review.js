@@ -89,6 +89,16 @@
     select: document.getElementById("entry-category"),
   });
   journalChoice.sync();
+  const reactionField = document.getElementById("entry-reactions");
+  const syncReactions = () => {
+    if (!reactionField) return;
+    reactionField.hidden = journalChoice.selectedJournal() !== "community";
+  };
+  editor.querySelectorAll('input[name="journal"]').forEach((input) => {
+    input.addEventListener("change", syncReactions);
+  });
+  syncReactions();
+  window.CAReactions?.bindAllocate(reactionField);
 
   let featuredHasImage = false;
   let featuredEntryId = "";
@@ -230,6 +240,9 @@
     const journalInput = editor.querySelector(`input[name="journal"][value="${journal}"]`);
     if (journalInput) journalInput.checked = true;
     journalChoice.sync(current.dev_category || "");
+    const reactionField = document.getElementById("entry-reactions");
+    if (reactionField) reactionField.hidden = journal !== "community";
+    window.CAReactions?.writeAllocate(editor, current.reaction_emojis);
     renderMedia(current);
     editor.hidden = false;
     editor.scrollIntoView({ behavior: "smooth" });
@@ -289,6 +302,11 @@
     const data = new FormData(editor);
     data.set("action", "update");
     data.set("body_html", bodyEl.innerHTML.trim());
+    data.delete("reaction_emojis");
+    if ((data.get("journal") || "community") === "community") {
+      const chosen = window.CAReactions?.readAllocate(editor) || ["love", "inspired", "growth", "together"];
+      chosen.forEach((name) => data.append("reaction_emojis", name));
+    }
     try {
       const result = await callAdmin({ action: "update", id: data.get("id") }, data);
       statusEl.textContent = result.message || "Saved.";

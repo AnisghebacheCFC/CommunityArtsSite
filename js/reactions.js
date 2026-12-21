@@ -1,10 +1,33 @@
 (() => {
-  const REACTIONS = [
-    ["love", "❤️", "Love", "/images/reactions/heart.webp"],
-    ["inspired", "💡", "Inspired", "/images/reactions/inspired.webp"],
-    ["growth", "🌱", "Growth", "/images/reactions/growth.webp"],
-    ["together", "🤝", "Together", "/images/reactions/together.webp"],
-  ];
+  const CATALOG = {
+    love: ["❤️", "Love", "/images/reactions/heart.webp"],
+    applaud: ["👏", "Applaud", "/images/reactions/applause.webp"],
+    inspired: ["💡", "Inspired", "/images/reactions/inspired.webp"],
+    growth: ["🌱", "Growth", "/images/reactions/growth.webp"],
+    together: ["🤝", "Together", "/images/reactions/together.webp"],
+  };
+  const ALLOWLIST = ["love", "applaud", "inspired", "growth", "together"];
+  const DEFAULTS = ["love", "inspired", "growth", "together"];
+
+  const cleanSet = (value) => {
+    const raw = Array.isArray(value) ? value : String(value ?? "").split(/[\s,]+/);
+    const seen = new Set();
+    const names = [];
+    raw.forEach((item) => {
+      const name = String(item || "").trim().toLowerCase();
+      if (!ALLOWLIST.includes(name) || seen.has(name)) return;
+      seen.add(name);
+      names.push(name);
+    });
+    return ALLOWLIST.filter((name) => names.includes(name));
+  };
+
+  const allocated = (value) => {
+    const names = cleanSet(value);
+    return names.length ? names : DEFAULTS.slice();
+  };
+
+  const reactionsFor = (root) => allocated(root?.dataset?.reactionSet).map((name) => [name, ...CATALOG[name]]);
 
   const clientId = () => {
     const key = "ca-journal-client";
@@ -32,6 +55,10 @@
 
   const play = (button, src) =>
     new Promise((resolve) => {
+      if (!src) {
+        resolve();
+        return;
+      }
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const emoji = button.querySelector("[aria-hidden]");
       const img = document.createElement("img");
@@ -119,18 +146,37 @@
       .catch(() => note.remove());
   };
 
-  const mount = (article) => {
+  const rememberSet = async (root) => {
+    if (root.dataset.reactionSet || !root.dataset.entryId || !window.CAClient?.configured()) return;
+    if (document.getElementById("journal-list") && root.closest("#journal-list")) return;
+    try {
+      const { entry } = await window.CAClient.callFunction("public-journal", {
+        action: "get",
+        id: root.dataset.entryId,
+      });
+      const names = cleanSet(entry?.reaction_emojis);
+      if (names.length) root.dataset.reactionSet = names.join(" ");
+    } catch {
+      /* Keep the default set when the saved allocation is unavailable. */
+    }
+  };
+
+  const mount = async (article) => {
     const root = article || document.querySelector("[data-entry-id]");
     const bar = root?.querySelector("[data-reactions]");
     const entryId = root?.dataset.entryId;
     if (!root || !bar || !entryId || bar.dataset.ready === "true" || !window.CAClient?.configured()) return;
     bar.dataset.ready = "true";
+    await rememberSet(root);
+    const reactions = reactionsFor(root);
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", "Reactions");
-    bar.innerHTML = REACTIONS.map(
-      ([name, emoji, label]) =>
-        `<button type="button" data-reaction="${name}" data-label="${label}" aria-label="${label}" aria-pressed="false"><span aria-hidden="true">${emoji}</span><span class="reactions-count" data-count="${name}">0</span></button>`,
-    ).join("");
+    bar.innerHTML = reactions
+      .map(
+        ([name, emoji, label]) =>
+          `<button type="button" data-reaction="${name}" data-label="${label}" aria-label="${label}" aria-pressed="false"><span aria-hidden="true">${emoji}</span><span class="reactions-count" data-count="${name}">0</span></button>`,
+      )
+      .join("");
 
     const id = clientId();
     const load = (action, reaction) =>
@@ -152,7 +198,8 @@
       const button = event.target.closest("button");
       if (!button || button.disabled || button.getAttribute("aria-pressed") === "true") return;
       const name = button.dataset.reaction;
-      const art = REACTIONS.find(([reaction]) => reaction === name)?.[3];
+      if (!reactions.some(([reaction]) => reaction === name)) return;
+      const art = CATALOG[name]?.[2];
       button.disabled = true;
       holdPaint = true;
       const saved = load("add", name)
@@ -173,11 +220,50 @@
   };
 
   const mountAll = () => {
-    document.querySelectorAll("[data-entry-id]").forEach((article) => mount(article));
+    document.querySelectorAll("[data-entry-id]").forEach((article) => {
+      void mount(article);
+    });
   };
 
-  window.CAReactions = { mount, mountAll };
+  const bindAllocate = (root) => {
+    if (!root) return;
+    const boxes = [...root.querySelectorAll('input[name="reaction_emojis"]')];
+    if (!boxes.length) return;
+    const sync = () => {
+      const chosen = boxes.filter((box) => box.checked).map((box) => box.value);
+      if (!chosen.length) {
+        boxes.forEach((box) => {
+          box.checked = DEFAULTS.includes(box.value);
+        });
+      }
+    };
+    boxes.forEach((box) => box.addEventListener("change", sync));
+    sync();
+  };
+
+  const readAllocate = (form) => allocated(new FormData(form).getAll("reaction_emojis"));
+
+  const writeAllocate = (form, value) => {
+    const names = allocated(value);
+    form?.querySelectorAll('input[name="reaction_emojis"]').forEach((box) => {
+      box.checked = names.includes(box.value);
+    });
+  };
+
+  window.CAReactions = {
+    mount,
+    mountAll,
+    allowlist: ALLOWLIST,
+    defaults: DEFAULTS,
+    catalog: CATALOG,
+    cleanSet,
+    allocated,
+    bindAllocate,
+    readAllocate,
+    writeAllocate,
+  };
   if (!document.getElementById("journal-list")) mountAll();
+  document.querySelectorAll("[data-reaction-allocate]").forEach((root) => bindAllocate(root));
 
   const tip = document.createElement("p");
   tip.className = "reaction-tip";

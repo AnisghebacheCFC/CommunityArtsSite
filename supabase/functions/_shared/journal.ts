@@ -28,6 +28,20 @@ export const journalLabel = (journal: string, category?: string | null) => {
   return category ? `${place.label} · ${category}` : place.label;
 };
 
+export const REACTION_ALLOWLIST = ["love", "applaud", "inspired", "growth", "together"] as const;
+export const REACTION_DEFAULTS = ["love", "inspired", "growth", "together"];
+
+export const reactionSet = (value: unknown) => {
+  const raw = Array.isArray(value) ? value : String(value ?? "").split(/[\s,]+/);
+  const seen = new Set<string>();
+  for (const item of raw) {
+    const name = String(item || "").trim().toLowerCase();
+    if ((REACTION_ALLOWLIST as readonly string[]).includes(name)) seen.add(name);
+  }
+  const names = REACTION_ALLOWLIST.filter((name) => seen.has(name));
+  return names.length ? names : [...REACTION_DEFAULTS];
+};
+
 export const journalFields = (journalRaw: string, categoryRaw: string) => {
   const journal = journalRaw === "dev" || journalRaw === "anna" || journalRaw === "miki" || journalRaw === "community" ? journalRaw : "";
   if (!journal) return { error: "Choose a journal." };

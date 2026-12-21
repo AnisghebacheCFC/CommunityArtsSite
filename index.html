@@ -264,7 +264,8 @@
             <p class="eyebrow">Notes from the garden &amp; studio</p>
             <h2>Community Journal</h2>
             <p class="journal-note"><a href="/journal/">Send in a note</a></p>
-            <div class="journal-scroll" role="region" aria-label="Community Journal entries">
+            <div class="journal-frame">
+            <div class="journal-scroll" role="region" aria-label="Community Journal entries" tabindex="0">
             <div id="journal-list" class="journal-list">
           <!-- journal-static:start -->
 <article class="journal-card" data-entry-id="ae3a8d4f-5f6c-4599-af54-e40d304e0d72">
@@ -413,6 +414,8 @@
       </article>
 <!-- journal-static:end -->
             </div>
+            </div>
+            <div class="journal-rail" hidden role="scrollbar" aria-label="Journal entries" aria-controls="journal-list" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="journal-rail-thumb"></span></div>
             </div>
       </section>
     </main>

@@ -55,6 +55,15 @@
             <option value="">Choose a category</option>
           </select>
         </label>
+        <fieldset class="reaction-allocate" id="reaction-allocate" data-reaction-allocate>
+          <legend>Reader reactions</legend>
+          <p class="status">Choose which responses this note can receive. The usual set is already selected.</p>
+          <label class="choice"><input type="checkbox" name="reaction_emojis" value="love" checked /> ❤️ Love</label>
+          <label class="choice"><input type="checkbox" name="reaction_emojis" value="applaud" /> 👏 Applaud</label>
+          <label class="choice"><input type="checkbox" name="reaction_emojis" value="inspired" checked /> 💡 Inspired</label>
+          <label class="choice"><input type="checkbox" name="reaction_emojis" value="growth" checked /> 🌱 Growth</label>
+          <label class="choice"><input type="checkbox" name="reaction_emojis" value="together" checked /> 🤝 Together</label>
+        </fieldset>
         <div>
           <span class="eyebrow">Body</span>
           <div class="toolbar">
@@ -86,6 +95,7 @@
     <script src="js/config.js"></script>
     <script src="js/client.js"></script>
     <script src="js/journal-choice.js"></script>
+    <script src="js/reactions.js"></script>
     <script src="js/submit.js"></script>
   </body>
 </html>

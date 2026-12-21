@@ -20,6 +20,9 @@ alter table public.journal_entries
 alter table public.journal_entries
   add column if not exists dev_category text;
 
+alter table public.journal_entries
+  add column if not exists reaction_emojis text[] not null default '{love,inspired,growth,together}';
+
 alter table public.journal_entries drop constraint if exists journal_entries_journal_check;
 alter table public.journal_entries
   add constraint journal_entries_journal_check

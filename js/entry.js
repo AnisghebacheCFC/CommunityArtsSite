@@ -55,9 +55,15 @@ const renderMedia = (entry) => {
     }
     document.title = `${entry.title} · Community Arts`;
     root.dataset.entryId = entry.id;
+    const reactions = window.CAReactions?.allocated?.(entry.reaction_emojis) || [];
+    if (reactions.length) root.dataset.reactionSet = reactions.join(" ");
+    const authorName = String(entry.author_name || "").trim();
+    const authorRole = String(entry.author_role || "").trim();
+    const byline = authorName && authorRole ? `${authorName} · ${authorRole}` : authorName || authorRole;
     root.innerHTML = `
     <time datetime="${entry.entry_date}">${window.CAClient.formatDate(entry.entry_date)}</time>
-    <h1>${entry.title}</h1>
+    <h1>${escapeHtml(entry.title)}</h1>
+    ${byline ? `<p class="entry-byline">${escapeHtml(byline)}</p>` : ""}
     <div class="prose">${entry.body_html}</div>
     ${renderMedia(entry)}
     <div class="reactions" data-reactions></div>
