@@ -37,35 +37,9 @@
       <p class="pitch-back"><a href="/#journal">← Back to Community Journal</a></p>
       <p class="pitch-brand">Community Journalism</p>
       <h1>Pitch a story</h1>
-      <p class="pitch-lead">An open space for students, emerging writers, and photographers to report in person on local gardens, venues, and community initiatives across Elephant &amp; Castle and London.</p>
-
-      <section class="pitch-value" aria-labelledby="pitch-value-title">
-        <h2 id="pitch-value-title">What contributors receive</h2>
-        <ul>
-          <li>A published named byline, as <strong>Community Reporter</strong> or <strong>Contributing Writer</strong>, in the live public archive.</li>
-          <li>Portfolio-ready clips grounded in real, first-hand local reporting.</li>
-          <li>Editorial feedback on accepted pitches, and written confirmation of publication if you need it for coursework or a CV.</li>
-        </ul>
-        <p class="pitch-note">This is currently a voluntary, unpaid initiative while the project seeks funding to commission paid pieces later.</p>
-      </section>
-
-      <section class="pitch-look" aria-labelledby="pitch-look-title">
-        <h2 id="pitch-look-title">What we look for</h2>
-        <ul>
-          <li>300–600 words, first-hand observation, and a named garden or venue.</li>
-          <li>Verbal or written consent before naming residents or using identifiable photos.</li>
-          <li>Honest, independent reporting. There is no need to write promotional copy.</li>
-        </ul>
-      </section>
 
       <form class="form pitch-form" id="pitch-form" novalidate>
-        <div class="pitch-tabs" role="tablist" aria-label="Submission type">
-          <button type="button" class="pitch-tab" id="tab-pitch" role="tab" aria-selected="true" aria-controls="pitch-panel" data-kind="pitch">Pitch a story</button>
-          <button type="button" class="pitch-tab" id="tab-draft" role="tab" aria-selected="false" aria-controls="pitch-panel" data-kind="draft">Submit a draft / full story</button>
-        </div>
-
-        <div id="pitch-panel" role="tabpanel" aria-labelledby="tab-pitch">
-          <input type="hidden" name="kind" id="pitch-kind" value="pitch" />
+        <div class="pitch-meta">
           <label>
             Name
             <input name="name" autocomplete="name" required maxlength="120" />
@@ -74,43 +48,14 @@
             Email
             <input name="email" type="email" autocomplete="email" required maxlength="180" />
           </label>
-          <label>
-            Course or background <span class="pitch-optional">optional</span>
-            <input name="background" maxlength="180" />
-          </label>
-          <label>
-            Garden, venue, or subject
-            <input name="subject" required maxlength="180" />
-          </label>
-          <label>
-            Proposed byline role
-            <select name="byline_role" required>
-              <option value="">Choose a role</option>
-              <option>Community Reporter</option>
-              <option>Contributing Writer</option>
-              <option>Photographer</option>
-            </select>
-          </label>
-          <label id="pitch-field">
-            Pitch
-            <textarea name="pitch" rows="4" maxlength="800" placeholder="Two or three sentences on what you want to report, and why you can be there in person."></textarea>
-          </label>
-          <label id="headline-field" hidden>
-            Working headline
-            <input name="headline" maxlength="140" />
-          </label>
-          <label id="story-field" hidden>
-            Story draft
-            <textarea name="story" id="story-draft" rows="12"></textarea>
-            <span class="pitch-count" id="story-count">0 words</span>
-          </label>
-          <label class="choice pitch-consent">
-            <input name="consent" type="checkbox" required />
-            I confirm this work is accurate to the best of my knowledge, and that I have consent before naming residents or using identifiable photos.
-          </label>
-          <input class="hp" name="company" tabindex="-1" autocomplete="off" />
-          <button type="submit">Send</button>
         </div>
+        <label>
+          Your pitch or draft
+          <textarea name="body" rows="7" placeholder="Share a quick idea in a few sentences, or paste a draft you’ve already written."></textarea>
+        </label>
+        <p class="pitch-note">Please get permission before naming residents or using identifiable photos.</p>
+        <input class="hp" name="company" tabindex="-1" autocomplete="off" />
+        <button type="submit">Send</button>
       </form>
       <p class="status" id="pitch-status" role="status"></p>
       <div class="pitch-fallback" id="pitch-fallback" hidden>
