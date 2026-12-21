@@ -23,6 +23,11 @@ alter table public.journal_entries
 alter table public.journal_entries
   add column if not exists reaction_emojis text[] not null default '{love,inspired,growth,together}';
 
+-- Manual reaction offsets. Displayed count = visitor rows + this offset.
+-- Empty or missing values leave historical posts on visitor counts only.
+alter table public.journal_entries
+  add column if not exists reaction_counts jsonb not null default '{}'::jsonb;
+
 alter table public.journal_entries
   add column if not exists author_name text;
 

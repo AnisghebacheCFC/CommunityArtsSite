@@ -444,6 +444,36 @@ body {
   gap: 0.45rem;
 }
 
+.reaction-counts {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reaction-counts legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.reaction-counts .status {
+  margin: 0;
+}
+
+.reaction-counts .reaction-count-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 16rem;
+}
+
+.form .reaction-counts input[type="number"] {
+  width: 5.25rem;
+  padding: 0.4rem 0.5rem;
+}
+
 .workshops {
   margin-top: clamp(2.5rem, 4.5vw, 3.5rem);
   padding-block: 0;

@@ -90,9 +90,11 @@
   });
   journalChoice.sync();
   const reactionField = document.getElementById("entry-reactions");
+  const reactionCounts = document.getElementById("entry-reaction-counts");
   const syncReactions = () => {
-    if (!reactionField) return;
-    reactionField.hidden = journalChoice.selectedJournal() !== "community";
+    const community = journalChoice.selectedJournal() === "community";
+    if (reactionField) reactionField.hidden = !community;
+    if (reactionCounts) reactionCounts.hidden = !community;
   };
   editor.querySelectorAll('input[name="journal"]').forEach((input) => {
     input.addEventListener("change", syncReactions);
@@ -241,8 +243,11 @@
     if (journalInput) journalInput.checked = true;
     journalChoice.sync(current.dev_category || "");
     const reactionField = document.getElementById("entry-reactions");
+    const reactionCounts = document.getElementById("entry-reaction-counts");
     if (reactionField) reactionField.hidden = journal !== "community";
+    if (reactionCounts) reactionCounts.hidden = journal !== "community";
     window.CAReactions?.writeAllocate(editor, current.reaction_emojis);
+    window.CAReactions?.writeCounts(editor, current.reaction_counts);
     renderMedia(current);
     editor.hidden = false;
     editor.scrollIntoView({ behavior: "smooth" });
@@ -312,6 +317,7 @@
       statusEl.textContent = result.message || "Saved.";
       current = result.entry;
       renderMedia(current);
+      window.CAReactions?.writeCounts(editor, current.reaction_counts);
       await showDashboard();
     } catch (err) {
       statusEl.textContent = err.message;

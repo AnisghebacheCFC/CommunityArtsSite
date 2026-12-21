@@ -1,7 +1,16 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { signMedia } from "../_shared/media.ts";
-import { journalFields, journalLabel, reactionSet } from "../_shared/journal.ts";
+import {
+  displayedReactionCounts,
+  emptyReactionCounts,
+  journalFields,
+  journalLabel,
+  offsetsFromDisplayed,
+  reactionCountsFromForm,
+  reactionOffsets,
+  reactionSet,
+} from "../_shared/journal.ts";
 
 const ADMIN_EMAIL = "anis@communityarts.org.uk";
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -56,13 +65,25 @@ const embedUrl = (raw: string) => {
   }
 };
 
+const visitorCounts = async (supabase: ReturnType<typeof createClient>, entryId: string) => {
+  const counts = emptyReactionCounts();
+  const { data, error } = await supabase.from("journal_reactions").select("reaction").eq("entry_id", entryId);
+  if (error) return counts;
+  for (const row of data || []) {
+    if (counts[row.reaction] != null) counts[row.reaction] += 1;
+  }
+  return counts;
+};
+
 const present = async (supabase: ReturnType<typeof createClient>, entry: Record<string, unknown>) => {
   const imagePaths = (entry.image_paths as string[]) || [];
   const videoPaths = (entry.video_paths as string[]) || [];
+  const visitor = await visitorCounts(supabase, String(entry.id || ""));
   return {
     ...entry,
     image_urls: await signMedia(supabase, imagePaths),
     video_urls: await signMedia(supabase, videoPaths),
+    reaction_counts: displayedReactionCounts(visitor, reactionOffsets(entry.reaction_counts)),
   };
 };
 
@@ -278,6 +299,16 @@ Deno.serve(async (req) => {
     const placement = journalFields(String(form.get("journal") || "community"), String(form.get("dev_category") || ""));
     if ("error" in placement) return json(400, { error: placement.error });
     const excerpt = bodyHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+    const visitor = await visitorCounts(supabase, id);
+    const reactionPatch =
+      placement.journal === "community"
+        ? {
+            ...(form.has("reaction_emojis") ? { reaction_emojis: reactionSet(form.getAll("reaction_emojis")) } : {}),
+            ...(form.has("reaction_count_love")
+              ? { reaction_counts: offsetsFromDisplayed(reactionCountsFromForm(form), visitor) }
+              : {}),
+          }
+        : {};
     const { data: updated, error: updateError } = await supabase
       .from("journal_entries")
       .update({
@@ -293,14 +324,12 @@ Deno.serve(async (req) => {
         image_urls: [],
         video_urls: [],
         featured_path: imagePaths[0] || null,
-        ...(placement.journal === "community" && form.has("reaction_emojis")
-          ? { reaction_emojis: reactionSet(form.getAll("reaction_emojis")) }
-          : {}),
+        ...reactionPatch,
       })
       .eq("id", id)
       .select("*")
       .single();
-    if (updateError && placement.journal === "community" && form.has("reaction_emojis")) {
+    if (updateError && placement.journal === "community" && (form.has("reaction_emojis") || form.has("reaction_count_love"))) {
       const retry = await supabase
         .from("journal_entries")
         .update({

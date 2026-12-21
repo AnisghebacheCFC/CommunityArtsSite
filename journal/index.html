@@ -50,6 +50,15 @@
           <label class="choice"><input type="checkbox" name="reaction_emojis" value="growth" checked /> 🌱 Growth</label>
           <label class="choice"><input type="checkbox" name="reaction_emojis" value="together" checked /> 🤝 Together</label>
         </fieldset>
+        <fieldset class="reaction-counts" data-reaction-counts>
+          <legend>Reaction Counts</legend>
+          <p class="status">Set the starting count for each reaction. Visitors can still add their own.</p>
+          <label class="reaction-count-field">❤️ Love <input type="number" name="reaction_count_love" min="0" step="1" value="0" /></label>
+          <label class="reaction-count-field">👏 Applaud <input type="number" name="reaction_count_applaud" min="0" step="1" value="0" /></label>
+          <label class="reaction-count-field">💡 Inspired <input type="number" name="reaction_count_inspired" min="0" step="1" value="0" /></label>
+          <label class="reaction-count-field">🌱 Growth <input type="number" name="reaction_count_growth" min="0" step="1" value="0" /></label>
+          <label class="reaction-count-field">🤝 Together <input type="number" name="reaction_count_together" min="0" step="1" value="0" /></label>
+        </fieldset>
         <label>
           Images
           <input name="images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple />

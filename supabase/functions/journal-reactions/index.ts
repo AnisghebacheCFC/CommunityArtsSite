@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
+import { displayedReactionCounts, emptyReactionCounts, reactionOffsets } from "../_shared/journal.ts";
 
 const REACTIONS = ["love", "applaud", "inspired", "growth", "together"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -24,12 +25,16 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   );
-  const { data: entry, error: entryError } = await supabase
+  const withCounts = await supabase
     .from("journal_entries")
-    .select("id, journal, status")
+    .select("id, journal, status, reaction_counts")
     .eq("id", entryId)
     .maybeSingle();
-  if (entryError) return json(500, { error: "Could not load reactions." });
+  const fallback = withCounts.error
+    ? await supabase.from("journal_entries").select("id, journal, status").eq("id", entryId).maybeSingle()
+    : withCounts;
+  const entry = fallback.data;
+  if (fallback.error) return json(500, { error: "Could not load reactions." });
   if (!entry || entry.status !== "approved" || (entry.journal && entry.journal !== "community")) {
     return json(404, { error: "This entry cannot be reacted to." });
   }
@@ -52,11 +57,12 @@ Deno.serve(async (req) => {
     .eq("entry_id", entryId);
   if (error) return json(500, { error: "Could not load reactions." });
 
-  const counts = Object.fromEntries(REACTIONS.map((name) => [name, 0]));
+  const visitor = emptyReactionCounts();
   const mine: string[] = [];
   for (const row of rows || []) {
-    if (counts[row.reaction] != null) counts[row.reaction] += 1;
+    if (visitor[row.reaction] != null) visitor[row.reaction] += 1;
     if (row.client_id === clientId) mine.push(row.reaction);
   }
+  const counts = displayedReactionCounts(visitor, reactionOffsets(entry.reaction_counts));
   return json(200, { counts, mine });
 });

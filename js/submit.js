@@ -22,12 +22,13 @@ const journalChoice = categoryField && categorySelect && window.CAJournalChoice
 journalChoice?.sync();
 
 const reactionField = document.getElementById("reaction-allocate") || form.querySelector("[data-reaction-allocate]");
+const reactionCounts = form.querySelector("[data-reaction-counts]");
 const syncReactions = () => {
-  if (!reactionField) return;
   const journal = form.querySelector('input[name="journal"]:checked')?.value
     || form.querySelector('input[name="journal"]')?.value
     || "community";
-  reactionField.hidden = journal !== "community";
+  if (reactionField) reactionField.hidden = journal !== "community";
+  if (reactionCounts) reactionCounts.hidden = journal !== "community";
 };
 form.querySelectorAll('input[name="journal"]').forEach((input) => {
   input.addEventListener("change", syncReactions);
@@ -72,6 +73,7 @@ form.addEventListener("submit", async (event) => {
     bodyEl.innerHTML = "";
     journalChoice?.sync();
     window.CAReactions?.writeAllocate(form, window.CAReactions.defaults);
+    window.CAReactions?.writeCounts(form, {});
     syncReactions();
     statusEl.textContent = "Received. It will stay private until it is approved.";
   } catch (error) {

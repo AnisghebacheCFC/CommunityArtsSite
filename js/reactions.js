@@ -250,6 +250,25 @@
     });
   };
 
+  const readCounts = (form) => {
+    const counts = {};
+    ALLOWLIST.forEach((name) => {
+      const next = Number(form?.querySelector(`[name="reaction_count_${name}"]`)?.value);
+      counts[name] = Number.isFinite(next) && next > 0 ? Math.trunc(next) : 0;
+    });
+    return counts;
+  };
+
+  const writeCounts = (form, value) => {
+    const source = value && typeof value === "object" ? value : {};
+    ALLOWLIST.forEach((name) => {
+      const input = form?.querySelector(`[name="reaction_count_${name}"]`);
+      if (!input) return;
+      const next = Number(source[name]);
+      input.value = String(Number.isFinite(next) && next > 0 ? Math.trunc(next) : 0);
+    });
+  };
+
   window.CAReactions = {
     mount,
     mountAll,
@@ -261,6 +280,8 @@
     bindAllocate,
     readAllocate,
     writeAllocate,
+    readCounts,
+    writeCounts,
   };
   if (!document.getElementById("journal-list")) mountAll();
   document.querySelectorAll("[data-reaction-allocate]").forEach((root) => bindAllocate(root));

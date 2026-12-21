@@ -42,6 +42,53 @@ export const reactionSet = (value: unknown) => {
   return names.length ? names : [...REACTION_DEFAULTS];
 };
 
+const asCountMap = (value: unknown) =>
+  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+
+export const emptyReactionCounts = () =>
+  Object.fromEntries(REACTION_ALLOWLIST.map((name) => [name, 0])) as Record<string, number>;
+
+export const reactionOffsets = (value: unknown) => {
+  const source = asCountMap(value);
+  const counts = emptyReactionCounts();
+  for (const name of REACTION_ALLOWLIST) {
+    const next = Number(source[name]);
+    counts[name] = Number.isFinite(next) ? Math.trunc(next) : 0;
+  }
+  return counts;
+};
+
+export const reactionCountsFromForm = (form: FormData) => {
+  const counts = emptyReactionCounts();
+  for (const name of REACTION_ALLOWLIST) {
+    const next = Number(form.get(`reaction_count_${name}`));
+    counts[name] = Number.isFinite(next) && next > 0 ? Math.trunc(next) : 0;
+  }
+  return counts;
+};
+
+export const displayedReactionCounts = (
+  visitor: Record<string, number>,
+  offsets: Record<string, number>,
+) => {
+  const counts = emptyReactionCounts();
+  for (const name of REACTION_ALLOWLIST) {
+    counts[name] = Math.max(0, (visitor[name] || 0) + (offsets[name] || 0));
+  }
+  return counts;
+};
+
+export const offsetsFromDisplayed = (
+  displayed: Record<string, number>,
+  visitor: Record<string, number>,
+) => {
+  const counts = emptyReactionCounts();
+  for (const name of REACTION_ALLOWLIST) {
+    counts[name] = (displayed[name] || 0) - (visitor[name] || 0);
+  }
+  return counts;
+};
+
 export const journalFields = (journalRaw: string, categoryRaw: string) => {
   const journal = journalRaw === "dev" || journalRaw === "anna" || journalRaw === "miki" || journalRaw === "community" ? journalRaw : "";
   if (!journal) return { error: "Choose a journal." };

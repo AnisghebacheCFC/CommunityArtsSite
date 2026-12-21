@@ -18,6 +18,7 @@ create table if not exists public.journal_entries (
   author_name text,
   author_role text,
   reaction_emojis text[] not null default '{love,inspired,growth,together}',
+  reaction_counts jsonb not null default '{}'::jsonb,
   dev_category text,
   created_at timestamptz not null default now(),
   published_at timestamptz,
