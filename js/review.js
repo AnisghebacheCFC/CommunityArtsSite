@@ -302,8 +302,7 @@
     });
   });
 
-  editor.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  const saveEditor = async () => {
     const data = new FormData(editor);
     data.set("action", "update");
     data.set("body_html", bodyEl.innerHTML.trim());
@@ -312,12 +311,18 @@
       const chosen = window.CAReactions?.readAllocate(editor) || ["love", "inspired", "growth", "together"];
       chosen.forEach((name) => data.append("reaction_emojis", name));
     }
+    const result = await callAdmin({ action: "update", id: data.get("id") }, data);
+    current = result.entry;
+    renderMedia(current);
+    window.CAReactions?.writeCounts(editor, current.reaction_counts);
+    return result;
+  };
+
+  editor.addEventListener("submit", async (event) => {
+    event.preventDefault();
     try {
-      const result = await callAdmin({ action: "update", id: data.get("id") }, data);
+      const result = await saveEditor();
       statusEl.textContent = result.message || "Saved.";
-      current = result.entry;
-      renderMedia(current);
-      window.CAReactions?.writeCounts(editor, current.reaction_counts);
       await showDashboard();
     } catch (err) {
       statusEl.textContent = err.message;
@@ -328,6 +333,7 @@
     if (!current) return;
     if (action === "delete" && !confirm("Delete this entry permanently?")) return;
     try {
+      if (action === "approve" && !editor.hidden) await saveEditor();
       const result = await callAdmin({ action, id: current.id });
       statusEl.textContent = result.message;
       if (action === "delete") {

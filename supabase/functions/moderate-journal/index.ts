@@ -329,7 +329,10 @@ Deno.serve(async (req) => {
       .eq("id", id)
       .select("*")
       .single();
-    if (updateError && placement.journal === "community" && (form.has("reaction_emojis") || form.has("reaction_count_love"))) {
+    if (updateError && placement.journal === "community" && form.has("reaction_count_love")) {
+      return json(500, { error: "Could not save the reaction counts." });
+    }
+    if (updateError && placement.journal === "community" && form.has("reaction_emojis")) {
       const retry = await supabase
         .from("journal_entries")
         .update({
