@@ -176,7 +176,7 @@ h1,
   display: block;
   width: min(100%, 220px);
   height: auto;
-  aspect-ratio: 543 / 724;
+  aspect-ratio: 768 / 1024;
   object-fit: cover;
   background: var(--frame);
   border: 1px solid var(--line-strong);
